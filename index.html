@@ -27,6 +27,36 @@
 <div class="layout">
 
     <main>
+        <section id="add-note" class="form-panel">
+            <h2>Новий конспект</h2>
+            <form id="note-form" class="note-form">
+                <div class="form-field">
+                    <label for="note-subject">Предмет</label>
+                    <select id="note-subject" name="subject" required>
+                        <option value="">Оберіть предмет</option>
+                        <option value="Теорія ймовірностей">Теорія ймовірностей</option>
+                        <option value="Компоненти програмної інженерії">Компоненти програмної інженерії</option>
+                        <option value="Програмування веб-застосувань">Програмування веб-застосувань</option>
+                        <option value="Бази даних">Бази даних</option>
+                        <option value="Проєктування алгоритмів">Проєктування алгоритмів</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="note-topic">Тема конспекту</label>
+                    <input id="note-topic" name="topic" type="text" placeholder="Наприклад: Формула Байєса" required pattern=".{3,}" maxlength="80" aria-describedby="topic-error">
+                    <p id="topic-error" class="field-error" aria-live="polite"></p>
+                </div>
+                <div class="form-field">
+                    <label for="note-pages">Кількість сторінок</label>
+                    <input id="note-pages" name="pages" type="number" placeholder="10" required min="1" max="500">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn">Додати конспект</button>
+                    <p id="form-message" class="form-message" aria-live="polite"></p>
+                </div>
+            </form>
+        </section>
+
         <div id="notes-list">
             <section id="theory" class="subject subject-theory" data-subject="Теорія ймовірностей">
                 <h2>Теорія ймовірностей</h2>

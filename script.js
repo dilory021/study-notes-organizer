@@ -1,30 +1,18 @@
 console.log('script.js підключено');
 
 const notes = [
-    { id: 1, topic: 'Основні поняття теорії ймовірностей', subject: 'Теорія ймовірностей',
-        pages: 12, examSoon: true, image: 'assets/img/bodnarchuk.avif' },
-    { id: 2, topic: 'Ймовірність випадкової події', subject: 'Теорія ймовірностей',
-        pages: 9, examSoon: true, image: 'assets/img/dice.jpg' },
-    { id: 3, topic: 'Схема Бернуллі та формула Пуассона', subject: 'Теорія ймовірностей',
-        pages: 7, examSoon: true },
-    { id: 4, topic: 'Моделювання та аналіз вимог до ПЗ', subject: 'Компоненти програмної інженерії',
-        pages: 15, examSoon: false, image: 'assets/img/kpi1.png' },
-    { id: 5, topic: 'Вступ до Бізнес Аналізу', subject: 'Компоненти програмної інженерії',
-        pages: 8, examSoon: false, image: 'assets/img/kpi2.jpg' },
-    { id: 6, topic: 'Організація мережі', subject: 'Програмування веб-застосувань',
-        pages: 10, examSoon: false, image: 'assets/img/network.jpg' },
-    { id: 7, topic: 'Формати обміну даними', subject: 'Програмування веб-застосувань',
-        pages: 6, examSoon: false, image: 'assets/img/web.jpeg' },
-    { id: 8, topic: 'Основи JavaScript', subject: 'Програмування веб-застосувань',
-        pages: 11, examSoon: false },
-    { id: 9, topic: 'ER-модель предметної області', subject: 'Бази даних',
-        pages: 11, examSoon: true, image: 'assets/img/er-model.jpg' },
-    { id: 10, topic: 'Реляційна модель та SQL', subject: 'Бази даних',
-        pages: 14, examSoon: true, image: 'assets/img/database.png' },
-    { id: 11, topic: 'Аналіз складності алгоритмів', subject: 'Проєктування алгоритмів',
-        pages: 13, examSoon: true, image: 'assets/img/analysis.webp' },
-    { id: 12, topic: 'Алгоритми сортування', subject: 'Проєктування алгоритмів',
-        pages: 16, examSoon: true, image: 'assets/img/algorithms.png' }
+    { id: 1, topic: 'Основні поняття теорії ймовірностей', subject: 'Теорія ймовірностей', pages: 12, examSoon: true, image: 'assets/img/bodnarchuk.avif' },
+    { id: 2, topic: 'Ймовірність випадкової події', subject: 'Теорія ймовірностей', pages: 9, examSoon: true, image: 'assets/img/dice.jpg' },
+    { id: 3, topic: 'Схема Бернуллі та формула Пуассона', subject: 'Теорія ймовірностей', pages: 7, examSoon: true },
+    { id: 4, topic: 'Моделювання та аналіз вимог до ПЗ', subject: 'Компоненти програмної інженерії', pages: 15, examSoon: false, image: 'assets/img/kpi1.png' },
+    { id: 5, topic: 'Вступ до Бізнес Аналізу', subject: 'Компоненти програмної інженерії', pages: 8, examSoon: false, image: 'assets/img/kpi2.jpg' },
+    { id: 6, topic: 'Організація мережі', subject: 'Програмування веб-застосувань', pages: 10, examSoon: false, image: 'assets/img/network.jpg' },
+    { id: 7, topic: 'Формати обміну даними', subject: 'Програмування веб-застосувань', pages: 6, examSoon: false, image: 'assets/img/web.jpeg' },
+    { id: 8, topic: 'Основи JavaScript', subject: 'Програмування веб-застосувань', pages: 11, examSoon: false },
+    { id: 9, topic: 'ER-модель предметної області', subject: 'Бази даних', pages: 11, examSoon: true, image: 'assets/img/er-model.jpg' },
+    { id: 10, topic: 'Реляційна модель та SQL', subject: 'Бази даних', pages: 14, examSoon: true, image: 'assets/img/database.png' },
+    { id: 11, topic: 'Аналіз складності алгоритмів', subject: 'Проєктування алгоритмів', pages: 13, examSoon: true, image: 'assets/img/analysis.webp' },
+    { id: 12, topic: 'Алгоритми сортування', subject: 'Проєктування алгоритмів', pages: 16, examSoon: true, image: 'assets/img/algorithms.png' }
 ];
 
 const daysUntilExam = {
@@ -35,6 +23,12 @@ const daysUntilExam = {
 
 const listContainer = document.querySelector('#notes-list');
 const notesCount = document.querySelector('#notes-count');
+const noteForm = document.querySelector('#note-form');
+const subjectSelect = document.querySelector('#note-subject');
+const topicInput = document.querySelector('#note-topic');
+const pagesInput = document.querySelector('#note-pages');
+const topicError = document.querySelector('#topic-error');
+const formMessage = document.querySelector('#form-message');
 
 const firstNote = notes[0];
 console.log(`Типи полів конспекту: subject — ${typeof firstNote.subject}, pages — ${typeof firstNote.pages}, examSoon — ${typeof firstNote.examSoon}`);
@@ -178,7 +172,17 @@ function createNoteCard(note) {
     pages.classList.add('card-meta');
     pages.textContent = `${note.pages} стор.`;
 
-    card.append(title, subject, pages);
+    const examToggle = document.createElement('label');
+    examToggle.classList.add('exam-toggle');
+
+    const examCheckbox = document.createElement('input');
+    examCheckbox.type = 'checkbox';
+    examCheckbox.classList.add('exam-checkbox');
+    examCheckbox.checked = note.examSoon;
+
+    examToggle.append(examCheckbox, 'Скоро іспит');
+
+    card.append(title, subject, pages, examToggle);
 
     if (note.image) {
         const img = document.createElement('img');
@@ -229,3 +233,70 @@ function updateNotesCount(list) {
 
 renderNotes(notes);
 updateNotesCount(notes);
+
+function validateTopic() {
+    const topic = topicInput.value.trim();
+    let message = '';
+
+    if (topicInput.value !== '' && topic.length < 3) {
+        message = 'Тема має містити щонайменше 3 символи, не враховуючи пробіли';
+    }
+
+    topicInput.setCustomValidity(message);
+    topicError.textContent = message;
+}
+
+// обробник введення теми: власна перевірка довжини з повідомленням під полем
+topicInput.addEventListener('input', validateTopic);
+
+// обробник надсилання форми: скасовує перезавантаження, додає новий конспект у масив і перемальовує список
+noteForm.addEventListener('submit', event => {
+    event.preventDefault();
+    validateTopic();
+
+    if (!noteForm.checkValidity()) {
+        noteForm.reportValidity();
+        return;
+    }
+
+    const subject = subjectSelect.value;
+    const topic = topicInput.value.trim();
+    const pages = Number(pagesInput.value);
+
+    const newNote = {
+        id: Date.now(),
+        topic: topic,
+        subject: subject,
+        pages: pages,
+        examSoon: false
+    };
+
+    notes.push(newNote);
+    renderNotes(notes);
+    updateNotesCount(notes);
+
+    noteForm.reset();
+    topicError.textContent = '';
+    formMessage.textContent = `Конспект «${topic}» додано до предмета «${subject}».`;
+});
+
+// делегування події change: чекбокс «Скоро іспит» у будь-якій картці перемикає позначку конспекту
+listContainer.addEventListener('change', event => {
+    if (!event.target.classList.contains('exam-checkbox')) {
+        return;
+    }
+
+    const card = event.target.closest('.card');
+    const id = Number(card.dataset.id);
+    const note = notes.find(item => item.id === id);
+
+    if (note === undefined) {
+        return;
+    }
+
+    note.examSoon = event.target.checked;
+    renderNotes(notes);
+    updateNotesCount(notes);
+
+    listContainer.querySelector(`.card[data-id="${id}"] .exam-checkbox`).focus();
+});
