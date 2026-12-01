@@ -21,6 +21,7 @@
         <a href="#web" class="nav-link subject-web">Програмування веб-застосувань</a>
         <a href="#db" class="nav-link subject-db">Бази даних</a>
         <a href="#algo" class="nav-link subject-algo">Проєктування алгоритмів</a>
+        <a href="#library" class="nav-link subject-library">Бібліотека</a>
     </nav>
 </header>
 
@@ -128,6 +129,17 @@
                 </div>
             </section>
         </div>
+
+        <section id="library" class="subject subject-library">
+            <div class="section-head">
+                <h2>Бібліотека конспектів</h2>
+                <button id="reload-btn" type="button" class="btn">Оновити</button>
+            </div>
+            <p class="section-hint">Добірка конспектів завантажується з відкритого API JSONPlaceholder.</p>
+            <p id="library-status" class="status-message" hidden>Завантаження конспектів…</p>
+            <p id="library-error" class="error-message" role="alert" hidden></p>
+            <div id="library-list" class="cards"></div>
+        </section>
     </main>
 
     <aside>

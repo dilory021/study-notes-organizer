@@ -1,5 +1,7 @@
 console.log('script.js підключено');
 
+const API_URL = 'https://jsonplaceholder.typicode.com/posts?userId=2';
+
 const notes = [
     { id: 1, topic: 'Основні поняття теорії ймовірностей', subject: 'Теорія ймовірностей', pages: 12, examSoon: true, image: 'assets/img/bodnarchuk.avif' },
     { id: 2, topic: 'Ймовірність випадкової події', subject: 'Теорія ймовірностей', pages: 9, examSoon: true, image: 'assets/img/dice.jpg' },
@@ -29,6 +31,10 @@ const topicInput = document.querySelector('#note-topic');
 const pagesInput = document.querySelector('#note-pages');
 const topicError = document.querySelector('#topic-error');
 const formMessage = document.querySelector('#form-message');
+const libraryList = document.querySelector('#library-list');
+const libraryStatus = document.querySelector('#library-status');
+const libraryError = document.querySelector('#library-error');
+const reloadButton = document.querySelector('#reload-btn');
 
 const firstNote = notes[0];
 console.log(`Типи полів конспекту: subject — ${typeof firstNote.subject}, pages — ${typeof firstNote.pages}, examSoon — ${typeof firstNote.examSoon}`);
@@ -168,28 +174,41 @@ function createNoteCard(note) {
     subject.classList.add('card-subject');
     subject.textContent = note.subject;
 
-    const pages = document.createElement('p');
-    pages.classList.add('card-meta');
-    pages.textContent = `${note.pages} стор.`;
+    card.append(title, subject);
 
-    const examToggle = document.createElement('label');
-    examToggle.classList.add('exam-toggle');
+    if (note.text) {
+        const text = document.createElement('p');
+        text.classList.add('card-text');
+        text.textContent = note.text;
+        card.append(text);
+    }
 
-    const examCheckbox = document.createElement('input');
-    examCheckbox.type = 'checkbox';
-    examCheckbox.classList.add('exam-checkbox');
-    examCheckbox.checked = note.examSoon;
+    if (note.pages !== undefined) {
+        const pages = document.createElement('p');
+        pages.classList.add('card-meta');
+        pages.textContent = `${note.pages} стор.`;
+        card.append(pages);
+    }
 
-    examToggle.append(examCheckbox, 'Скоро іспит');
+    if (typeof note.examSoon === 'boolean') {
+        const examToggle = document.createElement('label');
+        examToggle.classList.add('exam-toggle');
 
-    card.append(title, subject, pages, examToggle);
+        const examCheckbox = document.createElement('input');
+        examCheckbox.type = 'checkbox';
+        examCheckbox.classList.add('exam-checkbox');
+        examCheckbox.checked = note.examSoon;
+
+        examToggle.append(examCheckbox, 'Скоро іспит');
+        card.append(examToggle);
+    }
 
     if (note.image) {
         const img = document.createElement('img');
         img.src = note.image;
         img.setAttribute('alt', `Ілюстрація до конспекту «${note.topic}»`);
         card.append(img);
-    } else {
+    } else if (note.pages !== undefined) {
         const cover = document.createElement('div');
         cover.classList.add('card-cover');
         cover.setAttribute('aria-hidden', 'true');
@@ -300,3 +319,53 @@ listContainer.addEventListener('change', event => {
 
     listContainer.querySelector(`.card[data-id="${id}"] .exam-checkbox`).focus();
 });
+
+function renderList(container, list) {
+    container.innerHTML = '';
+
+    for (const note of list) {
+        container.append(createNoteCard(note));
+    }
+}
+
+const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1);
+
+// завантажує конспекти з JSONPlaceholder API: https://jsonplaceholder.typicode.com/posts?userId=2
+async function loadData() {
+    libraryStatus.hidden = false;
+    libraryError.hidden = true;
+    reloadButton.disabled = true;
+
+    try {
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            // noinspection ExceptionCaughtLocallyJS
+            throw new Error(`Сервер повернув статус ${response.status}`);
+        }
+
+        const data = await response.json();
+        console.log('Відповідь API:', data);
+
+        const libraryNotes = data.map(post => ({
+            id: `api-${post.id}`,
+            topic: capitalize(post.title),
+            subject: 'Бібліотека конспектів',
+            text: post.body
+        }));
+
+        renderList(libraryList, libraryNotes);
+    } catch (error) {
+        libraryList.innerHTML = '';
+        libraryError.textContent = 'Конспекти тимчасово недоступні. Перевірте з’єднання та натисніть «Оновити».';
+        libraryError.hidden = false;
+        console.error('Помилка завантаження конспектів з API:', error);
+    } finally {
+        libraryStatus.hidden = true;
+        reloadButton.disabled = false;
+    }
+}
+
+reloadButton.addEventListener('click', loadData);
+
+loadData();
