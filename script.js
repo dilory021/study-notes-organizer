@@ -1,20 +1,104 @@
+// Обрано Vue 3: підключається одним тегом script без збірки,
+// а шаблони схожі на звичайний HTML, тому розмітку карток легко перенести в компонент.
 console.log('script.js підключено');
 
 const API_URL = 'https://jsonplaceholder.typicode.com/posts?userId=2';
 
 const notes = [
-    { id: 1, topic: 'Основні поняття теорії ймовірностей', subject: 'Теорія ймовірностей', pages: 12, examSoon: true, image: 'assets/img/bodnarchuk.avif' },
-    { id: 2, topic: 'Ймовірність випадкової події', subject: 'Теорія ймовірностей', pages: 9, examSoon: true, image: 'assets/img/dice.jpg' },
-    { id: 3, topic: 'Схема Бернуллі та формула Пуассона', subject: 'Теорія ймовірностей', pages: 7, examSoon: true },
-    { id: 4, topic: 'Моделювання та аналіз вимог до ПЗ', subject: 'Компоненти програмної інженерії', pages: 15, examSoon: false, image: 'assets/img/kpi1.png' },
-    { id: 5, topic: 'Вступ до Бізнес Аналізу', subject: 'Компоненти програмної інженерії', pages: 8, examSoon: false, image: 'assets/img/kpi2.jpg' },
-    { id: 6, topic: 'Організація мережі', subject: 'Програмування веб-застосувань', pages: 10, examSoon: false, image: 'assets/img/network.jpg' },
-    { id: 7, topic: 'Формати обміну даними', subject: 'Програмування веб-застосувань', pages: 6, examSoon: false, image: 'assets/img/web.jpeg' },
-    { id: 8, topic: 'Основи JavaScript', subject: 'Програмування веб-застосувань', pages: 11, examSoon: false },
-    { id: 9, topic: 'ER-модель предметної області', subject: 'Бази даних', pages: 11, examSoon: true, image: 'assets/img/er-model.jpg' },
-    { id: 10, topic: 'Реляційна модель та SQL', subject: 'Бази даних', pages: 14, examSoon: true, image: 'assets/img/database.png' },
-    { id: 11, topic: 'Аналіз складності алгоритмів', subject: 'Проєктування алгоритмів', pages: 13, examSoon: true, image: 'assets/img/analysis.webp' },
-    { id: 12, topic: 'Алгоритми сортування', subject: 'Проєктування алгоритмів', pages: 16, examSoon: true, image: 'assets/img/algorithms.png' }
+    {
+        id: 1,
+        topic: 'Основні поняття теорії ймовірностей',
+        subject: 'Теорія ймовірностей',
+        pages: 12,
+        examSoon: true,
+        image: 'assets/img/bodnarchuk.avif'
+    },
+    {
+        id: 2,
+        topic: 'Ймовірність випадкової події',
+        subject: 'Теорія ймовірностей',
+        pages: 9,
+        examSoon: true,
+        image: 'assets/img/dice.jpg'
+    },
+    {
+        id: 3,
+        topic: 'Схема Бернуллі та формула Пуассона',
+        subject: 'Теорія ймовірностей',
+        pages: 7,
+        examSoon: true
+    },
+    {
+        id: 4,
+        topic: 'Моделювання та аналіз вимог до ПЗ',
+        subject: 'Компоненти програмної інженерії',
+        pages: 15,
+        examSoon: false,
+        image: 'assets/img/kpi1.png'
+    },
+    {
+        id: 5,
+        topic: 'Вступ до Бізнес Аналізу',
+        subject: 'Компоненти програмної інженерії',
+        pages: 8,
+        examSoon: false,
+        image: 'assets/img/kpi2.jpg'
+    },
+    {
+        id: 6,
+        topic: 'Організація мережі',
+        subject: 'Програмування веб-застосувань',
+        pages: 10,
+        examSoon: false,
+        image: 'assets/img/network.jpg'
+    },
+    {
+        id: 7,
+        topic: 'Формати обміну даними',
+        subject: 'Програмування веб-застосувань',
+        pages: 6,
+        examSoon: false,
+        image: 'assets/img/web.jpeg'
+    },
+    {
+        id: 8,
+        topic: 'Основи JavaScript',
+        subject: 'Програмування веб-застосувань',
+        pages: 11,
+        examSoon: false
+    },
+    {
+        id: 9,
+        topic: 'ER-модель предметної області',
+        subject: 'Бази даних',
+        pages: 11,
+        examSoon: true,
+        image: 'assets/img/er-model.jpg'
+    },
+    {
+        id: 10,
+        topic: 'Реляційна модель та SQL',
+        subject: 'Бази даних',
+        pages: 14,
+        examSoon: true,
+        image: 'assets/img/database.png'
+    },
+    {
+        id: 11,
+        topic: 'Аналіз складності алгоритмів',
+        subject: 'Проєктування алгоритмів',
+        pages: 13,
+        examSoon: true,
+        image: 'assets/img/analysis.webp'
+    },
+    {
+        id: 12,
+        topic: 'Алгоритми сортування',
+        subject: 'Проєктування алгоритмів',
+        pages: 16,
+        examSoon: true,
+        image: 'assets/img/algorithms.png'
+    }
 ];
 
 const daysUntilExam = {
@@ -23,7 +107,6 @@ const daysUntilExam = {
     'Проєктування алгоритмів': 4
 };
 
-const listContainer = document.querySelector('#notes-list');
 const notesCount = document.querySelector('#notes-count');
 const noteForm = document.querySelector('#note-form');
 const subjectSelect = document.querySelector('#note-subject');
@@ -37,7 +120,12 @@ const libraryError = document.querySelector('#library-error');
 const reloadButton = document.querySelector('#reload-btn');
 
 const firstNote = notes[0];
-console.log(`Типи полів конспекту: subject — ${typeof firstNote.subject}, pages — ${typeof firstNote.pages}, examSoon — ${typeof firstNote.examSoon}`);
+console.log(
+    'Типи полів конспекту: '
+    + `subject — ${typeof firstNote.subject}, `
+    + `pages — ${typeof firstNote.pages}, `
+    + `examSoon — ${typeof firstNote.examSoon}`
+);
 
 // рахує кількість конспектів по кожному предмету за допомогою циклу for
 function countNotesBySubject(list) {
@@ -142,9 +230,6 @@ printSummary(notes);
 const examSubjects = markExamSubjects(notes);
 planRevision(notes, examSubjects, daysUntilExam);
 
-const staticCards = listContainer.querySelectorAll('.card');
-staticCards.forEach(card => card.remove());
-
 const getInitials = subject => subject
     .split(' ')
     .map(word => word[0])
@@ -219,24 +304,7 @@ function createNoteCard(note) {
     return card;
 }
 
-// рендер списку: очищує секції предметів у #notes-list і додає в кожну картки її конспектів
-function renderNotes(list) {
-    const sections = listContainer.querySelectorAll('.subject');
-
-    sections.forEach(section => {
-        section.querySelector('.cards').innerHTML = '';
-    });
-
-    for (const note of list) {
-        const section = listContainer.querySelector(`.subject[data-subject="${note.subject}"]`);
-
-        if (section === null) {
-            continue;
-        }
-
-        section.querySelector('.cards').append(createNoteCard(note));
-    }
-}
+// renderNotes() з практикуму 7 видалено: список конспектів тепер рендерить Vue-компонент NoteSummary.
 
 function updateNotesCount(list) {
     let examCount = 0;
@@ -250,8 +318,119 @@ function updateNotesCount(list) {
     notesCount.textContent = `Усього конспектів: ${list.length}. Скоро іспит: ${examCount}.`;
 }
 
-renderNotes(notes);
-updateNotesCount(notes);
+const subjects = [
+    { id: 'theory', name: 'Теорія ймовірностей' },
+    { id: 'kpi', name: 'Компоненти програмної інженерії' },
+    { id: 'web', name: 'Програмування веб-застосувань' },
+    { id: 'db', name: 'Бази даних' },
+    { id: 'algo', name: 'Проєктування алгоритмів' }
+];
+
+const NoteSummary = {
+    props: {
+        id: { type: Number, required: true },
+        subject: { type: String, required: true },
+        topic: { type: String, required: true },
+        pages: { type: Number, required: true },
+        examSoon: { type: Boolean, default: false },
+        learned: { type: Boolean, default: false },
+        image: { type: String, default: '' }
+    },
+    emits: ['toggle-learned', 'toggle-exam'],
+    computed: {
+        initials() {
+            return getInitials(this.subject);
+        }
+    },
+    template: `
+        <article
+            class="card"
+            :class="{ 'exam-soon': examSoon, learned: learned }"
+            :data-id="id"
+            :data-subject="subject"
+        >
+            <span v-if="examSoon" class="badge exam-badge">Скоро іспит</span>
+            <h3>{{ topic }}</h3>
+            <p class="card-subject">{{ subject }}</p>
+            <p class="card-meta">{{ pages }} стор.</p>
+            <label class="exam-toggle">
+                <input type="checkbox" class="exam-checkbox" :checked="examSoon" @change="$emit('toggle-exam', id)">
+                Скоро іспит
+            </label>
+            <button type="button" class="learned-btn" :aria-pressed="learned" @click="$emit('toggle-learned', id)">
+                {{ learned ? 'Вивчено ✓' : 'Позначити вивченим' }}
+            </button>
+            <img v-if="image" :src="image" :alt="'Ілюстрація до конспекту «' + topic + '»'">
+            <div v-else class="card-cover" aria-hidden="true">{{ initials }}</div>
+        </article>
+    `
+};
+
+const notesApp = Vue.createApp({
+    components: { NoteSummary },
+    data() {
+        return {
+            notes: notes.map(note => ({ ...note, learned: false })),
+            subjects: subjects
+        };
+    },
+    computed: {
+        subjectGroups() {
+            return this.subjects.map(subject => ({
+                ...subject,
+                notes: this.notes.filter(note => note.subject === subject.name)
+            }));
+        }
+    },
+    watch: {
+        notes: {
+            handler(list) {
+                updateNotesCount(list);
+            },
+            deep: true,
+            immediate: true
+        }
+    },
+    methods: {
+        toggleLearned(id) {
+            this.notes = this.notes.map(note => note.id === id ? { ...note, learned: !note.learned } : note);
+        },
+        toggleExam(id) {
+            this.notes = this.notes.map(note => note.id === id ? { ...note, examSoon: !note.examSoon } : note);
+        },
+        addNote(note) {
+            this.notes = [...this.notes, note];
+        }
+    },
+    template: `
+        <section
+            v-for="group in subjectGroups"
+            :key="group.id"
+            :id="group.id"
+            class="subject"
+            :class="'subject-' + group.id"
+            :data-subject="group.name"
+        >
+            <h2>{{ group.name }}</h2>
+            <div class="cards">
+                <note-summary
+                    v-for="note in group.notes"
+                    :key="note.id"
+                    :id="note.id"
+                    :subject="note.subject"
+                    :topic="note.topic"
+                    :pages="note.pages"
+                    :exam-soon="note.examSoon"
+                    :learned="note.learned"
+                    :image="note.image"
+                    @toggle-learned="toggleLearned"
+                    @toggle-exam="toggleExam"
+                ></note-summary>
+            </div>
+            <p v-if="group.notes.length === 0" class="empty-message">Конспектів з цього предмета поки немає.</p>
+        </section>
+    `
+}).mount('#notes-list');
 
 function validateTopic() {
     const topic = topicInput.value.trim();
@@ -287,37 +466,15 @@ noteForm.addEventListener('submit', event => {
         topic: topic,
         subject: subject,
         pages: pages,
-        examSoon: false
+        examSoon: false,
+        learned: false
     };
 
-    notes.push(newNote);
-    renderNotes(notes);
-    updateNotesCount(notes);
+    notesApp.addNote(newNote);
 
     noteForm.reset();
     topicError.textContent = '';
     formMessage.textContent = `Конспект «${topic}» додано до предмета «${subject}».`;
-});
-
-// делегування події change: чекбокс «Скоро іспит» у будь-якій картці перемикає позначку конспекту
-listContainer.addEventListener('change', event => {
-    if (!event.target.classList.contains('exam-checkbox')) {
-        return;
-    }
-
-    const card = event.target.closest('.card');
-    const id = Number(card.dataset.id);
-    const note = notes.find(item => item.id === id);
-
-    if (note === undefined) {
-        return;
-    }
-
-    note.examSoon = event.target.checked;
-    renderNotes(notes);
-    updateNotesCount(notes);
-
-    listContainer.querySelector(`.card[data-id="${id}"] .exam-checkbox`).focus();
 });
 
 function renderList(container, list) {
@@ -340,7 +497,6 @@ async function loadData() {
         const response = await fetch(API_URL);
 
         if (!response.ok) {
-            // noinspection ExceptionCaughtLocallyJS
             throw new Error(`Сервер повернув статус ${response.status}`);
         }
 

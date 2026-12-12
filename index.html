@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js" defer></script>
     <script src="script.js" defer></script>
 </head>
 
@@ -44,7 +45,10 @@
                 </div>
                 <div class="form-field">
                     <label for="note-topic">Тема конспекту</label>
-                    <input id="note-topic" name="topic" type="text" placeholder="Наприклад: Формула Байєса" required pattern=".{3,}" maxlength="80" aria-describedby="topic-error">
+                    <input id="note-topic" name="topic" type="text"
+                           placeholder="Наприклад: Формула Байєса"
+                           required pattern=".{3,}" maxlength="80"
+                           aria-describedby="topic-error">
                     <p id="topic-error" class="field-error" aria-live="polite"></p>
                 </div>
                 <div class="form-field">
@@ -58,77 +62,7 @@
             </form>
         </section>
 
-        <div id="notes-list">
-            <section id="theory" class="subject subject-theory" data-subject="Теорія ймовірностей">
-                <h2>Теорія ймовірностей</h2>
-                <div class="cards">
-                    <article class="card">
-                        <h3>Основні поняття теорії ймовірностей</h3>
-                        <img src="assets/img/bodnarchuk.avif" alt="Іконка математичних формул">
-                    </article>
-                    <article class="card">
-                        <h3>Ймовірність випадкової події</h3>
-                        <img src="assets/img/dice.jpg" alt="Іконка гральних кубиків">
-                    </article>
-                </div>
-            </section>
-
-            <section id="kpi" class="subject subject-kpi" data-subject="Компоненти програмної інженерії">
-                <h2>Компоненти програмної інженерії</h2>
-                <div class="cards">
-                    <article class="card">
-                        <h3>Моделювання та аналіз вимог до ПЗ</h3>
-                        <img src="assets/img/kpi1.png" alt="Іконка діаграми вимог до ПЗ">
-                    </article>
-                    <article class="card">
-                        <h3>Вступ до Бізнес Аналізу</h3>
-                        <img src="assets/img/kpi2.jpg" alt="Іконка картинки бізнес-аналізу">
-                    </article>
-                </div>
-            </section>
-
-            <section id="web" class="subject subject-web" data-subject="Програмування веб-застосувань">
-                <h2>Програмування веб-застосувань</h2>
-                <div class="cards">
-                    <article class="card">
-                        <h3>Організація мережі</h3>
-                        <img src="assets/img/network.jpg" alt="Іконка мережі">
-                    </article>
-                    <article class="card">
-                        <h3>Формати обміну даними</h3>
-                        <img src="assets/img/web.jpeg" alt="Іконка форматів даних">
-                    </article>
-                </div>
-            </section>
-
-            <section id="db" class="subject subject-db" data-subject="Бази даних">
-                <h2>Бази даних</h2>
-                <div class="cards">
-                    <article class="card">
-                        <h3>ER-модель предметної області</h3>
-                        <img src="assets/img/er-model.jpg" alt="Іконка ER-діаграми">
-                    </article>
-                    <article class="card">
-                        <h3>Реляційна модель та SQL</h3>
-                        <img src="assets/img/database.png" alt="Іконка таблиці бази даних">
-                    </article>
-                </div>
-            </section>
-
-            <section id="algo" class="subject subject-algo" data-subject="Проєктування алгоритмів">
-                <h2>Проєктування алгоритмів</h2>
-                <div class="cards">
-                    <article class="card">
-                        <h3>Аналіз складності алгоритмів</h3>
-                        <img src="assets/img/analysis.webp" alt="Іконка графіка складності алгоритму">
-                    </article>
-                    <article class="card">
-                        <h3>Алгоритми сортування</h3>
-                        <img src="assets/img/algorithms.png" alt="Іконка стовпчиків сортування">
-                    </article>
-                </div>
-            </section>
-        </div>
+        <div id="notes-list"></div>
 
         <section id="library" class="subject subject-library">
             <div class="section-head">
@@ -147,7 +81,10 @@
         <div class="aside-note">
             <span class="badge subject-theory">Теорія ймовірностей</span>
             <h3>Обраний конспект: Основні поняття теорії ймовірностей</h3>
-            <p>Випадкова подія, простір елементарних подій, класичне та статистичне означення ймовірності. Конспект містить основні формули й приклади розв'язання задач.</p>
+            <p>
+                Випадкова подія, простір елементарних подій, класичне та статистичне означення ймовірності.
+                Конспект містить основні формули й приклади розв'язання задач.
+            </p>
             <a href="#theory" class="btn">Перейти до предмета</a>
         </div>
         <div class="aside-stats">

@@ -511,6 +511,45 @@ button.btn:disabled {
     }
 }
 
+.learned-btn {
+    align-self: flex-start;
+    min-height: 36px;
+    padding: 6px 14px;
+    font-family: var(--font-body), sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    background-color: var(--color-surface);
+    border: 2px solid var(--accent);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.learned-btn:hover,
+.learned-btn[aria-pressed="true"] {
+    background-color: var(--accent);
+    color: var(--color-surface);
+}
+
+.learned-btn:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.card.learned {
+    background-color: #f7f9fc;
+}
+
+.card.learned h3 {
+    color: var(--color-secondary);
+}
+
+.empty-message {
+    color: var(--color-secondary);
+    font-size: var(--fs-small);
+}
+
 @media (min-width: 600px) {
     h1 {
         font-size: 32px;
