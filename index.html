@@ -45,23 +45,26 @@
                 </div>
                 <div class="form-field">
                     <label for="note-topic">Тема конспекту</label>
-                    <input id="note-topic" name="topic" type="text"
-                           placeholder="Наприклад: Формула Байєса"
-                           required pattern=".{3,}" maxlength="80"
-                           aria-describedby="topic-error">
+                    <input id="note-topic" name="topic" type="text" placeholder="Наприклад: Формула Байєса" required pattern=".{3,}" maxlength="80" aria-describedby="topic-error">
                     <p id="topic-error" class="field-error" aria-live="polite"></p>
                 </div>
                 <div class="form-field">
                     <label for="note-pages">Кількість сторінок</label>
                     <input id="note-pages" name="pages" type="number" placeholder="10" required min="1" max="500">
                 </div>
+                <div class="form-field form-field-wide">
+                    <label for="note-text">Короткий зміст</label>
+                    <textarea id="note-text" name="text" rows="3" maxlength="2000" placeholder="Основні визначення, формули, приклади"></textarea>
+                </div>
                 <div class="form-actions">
-                    <button type="submit" class="btn">Додати конспект</button>
+                    <button id="submit-btn" type="submit" class="btn">Додати конспект</button>
+                    <button id="cancel-edit" type="button" class="btn btn-secondary" hidden>Скасувати</button>
                     <p id="form-message" class="form-message" aria-live="polite"></p>
                 </div>
             </form>
         </section>
 
+        <p id="storage-error" class="error-message" role="alert" hidden></p>
         <div id="notes-list"></div>
 
         <section id="library" class="subject subject-library">
@@ -81,10 +84,7 @@
         <div class="aside-note">
             <span class="badge subject-theory">Теорія ймовірностей</span>
             <h3>Обраний конспект: Основні поняття теорії ймовірностей</h3>
-            <p>
-                Випадкова подія, простір елементарних подій, класичне та статистичне означення ймовірності.
-                Конспект містить основні формули й приклади розв'язання задач.
-            </p>
+            <p>Випадкова подія, простір елементарних подій, класичне та статистичне означення ймовірності. Конспект містить основні формули й приклади розв'язання задач.</p>
             <a href="#theory" class="btn">Перейти до предмета</a>
         </div>
         <div class="aside-stats">

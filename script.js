@@ -1,104 +1,21 @@
-// Обрано Vue 3: підключається одним тегом script без збірки,
-// а шаблони схожі на звичайний HTML, тому розмітку карток легко перенести в компонент.
+// Обрано Vue 3: підключається одним тегом script без збірки, а шаблони схожі на звичайний HTML, тому розмітку карток легко перенести в компонент.
 console.log('script.js підключено');
 
 const API_URL = 'https://jsonplaceholder.typicode.com/posts?userId=2';
 
 const notes = [
-    {
-        id: 1,
-        topic: 'Основні поняття теорії ймовірностей',
-        subject: 'Теорія ймовірностей',
-        pages: 12,
-        examSoon: true,
-        image: 'assets/img/bodnarchuk.avif'
-    },
-    {
-        id: 2,
-        topic: 'Ймовірність випадкової події',
-        subject: 'Теорія ймовірностей',
-        pages: 9,
-        examSoon: true,
-        image: 'assets/img/dice.jpg'
-    },
-    {
-        id: 3,
-        topic: 'Схема Бернуллі та формула Пуассона',
-        subject: 'Теорія ймовірностей',
-        pages: 7,
-        examSoon: true
-    },
-    {
-        id: 4,
-        topic: 'Моделювання та аналіз вимог до ПЗ',
-        subject: 'Компоненти програмної інженерії',
-        pages: 15,
-        examSoon: false,
-        image: 'assets/img/kpi1.png'
-    },
-    {
-        id: 5,
-        topic: 'Вступ до Бізнес Аналізу',
-        subject: 'Компоненти програмної інженерії',
-        pages: 8,
-        examSoon: false,
-        image: 'assets/img/kpi2.jpg'
-    },
-    {
-        id: 6,
-        topic: 'Організація мережі',
-        subject: 'Програмування веб-застосувань',
-        pages: 10,
-        examSoon: false,
-        image: 'assets/img/network.jpg'
-    },
-    {
-        id: 7,
-        topic: 'Формати обміну даними',
-        subject: 'Програмування веб-застосувань',
-        pages: 6,
-        examSoon: false,
-        image: 'assets/img/web.jpeg'
-    },
-    {
-        id: 8,
-        topic: 'Основи JavaScript',
-        subject: 'Програмування веб-застосувань',
-        pages: 11,
-        examSoon: false
-    },
-    {
-        id: 9,
-        topic: 'ER-модель предметної області',
-        subject: 'Бази даних',
-        pages: 11,
-        examSoon: true,
-        image: 'assets/img/er-model.jpg'
-    },
-    {
-        id: 10,
-        topic: 'Реляційна модель та SQL',
-        subject: 'Бази даних',
-        pages: 14,
-        examSoon: true,
-        image: 'assets/img/database.png'
-    },
-    {
-        id: 11,
-        topic: 'Аналіз складності алгоритмів',
-        subject: 'Проєктування алгоритмів',
-        pages: 13,
-        examSoon: true,
-        image: 'assets/img/analysis.webp'
-    },
-    {
-        id: 12,
-        topic: 'Алгоритми сортування',
-        subject: 'Проєктування алгоритмів',
-        pages: 16,
-        examSoon: true,
-        image: 'assets/img/algorithms.png'
-    }
+    { id: 1, topic: 'Основні поняття теорії ймовірностей', subject: 'Теорія ймовірностей', pages: 12, text: 'Випадкова подія, простір елементарних подій, класичне та статистичне означення ймовірності.', date: '2026-09-08', examSoon: true, image: 'assets/img/bodnarchuk.avif' },
+    { id: 2, topic: 'Ймовірність випадкової події', subject: 'Теорія ймовірностей', pages: 9, text: 'Властивості ймовірності, сума та добуток подій, умовна ймовірність і формула повної ймовірності.', date: '2026-09-15', examSoon: true, image: 'assets/img/dice.jpg' },
+    { id: 3, topic: 'Схема Бернуллі та формула Пуассона', subject: 'Теорія ймовірностей', pages: 7, text: 'Повторні незалежні випробування: формула Бернуллі, наближення Пуассона та локальна теорема Лапласа.', date: '2026-10-27', examSoon: true },
+    { id: 4, topic: 'Моделювання та аналіз вимог до ПЗ', subject: 'Компоненти програмної інженерії', pages: 15, text: 'Функціональні та нефункціональні вимоги, діаграми варіантів використання, специфікація вимог.', date: '2026-09-10', examSoon: false, image: 'assets/img/kpi1.png' },
+    { id: 5, topic: 'Вступ до Бізнес Аналізу', subject: 'Компоненти програмної інженерії', pages: 8, text: 'Роль бізнес-аналітика, зацікавлені сторони, збір та аналіз бізнес-вимог.', date: '2026-09-17', examSoon: false, image: 'assets/img/kpi2.jpg' },
+    { id: 6, topic: 'Організація мережі', subject: 'Програмування веб-застосувань', pages: 10, text: 'Модель OSI, стек TCP/IP, IP-адреси, DNS і шлях HTTP-запиту від браузера до сервера.', date: '2026-09-09', examSoon: false, image: 'assets/img/network.jpg' },
+    { id: 7, topic: 'Формати обміну даними', subject: 'Програмування веб-застосувань', pages: 6, text: 'JSON, XML та YAML: синтаксис, порівняння і використання в обміні даними між клієнтом і сервером.', date: '2026-09-23', examSoon: false, image: 'assets/img/web.jpeg' },
+    { id: 8, topic: 'Основи JavaScript', subject: 'Програмування веб-застосувань', pages: 11, text: 'Змінні let/const, типи даних, умови, цикли та функції, підключення script.js до сторінки.', date: '2026-11-20', examSoon: false },
+    { id: 9, topic: 'ER-модель предметної області', subject: 'Бази даних', pages: 11, text: 'Сутності, атрибути та зв’язки, кардинальність, нотація Чена і перехід до логічної моделі.', date: '2026-09-11', examSoon: true, image: 'assets/img/er-model.jpg' },
+    { id: 10, topic: 'Реляційна модель та SQL', subject: 'Бази даних', pages: 14, text: 'Таблиці, первинні та зовнішні ключі, базові запити SELECT, INSERT, UPDATE і DELETE.', date: '2026-10-02', examSoon: true, image: 'assets/img/database.png' },
+    { id: 11, topic: 'Аналіз складності алгоритмів', subject: 'Проєктування алгоритмів', pages: 13, text: 'Асимптотична складність, нотації O, Ω, Θ, аналіз циклів і рекурсивних алгоритмів.', date: '2026-09-12', examSoon: true, image: 'assets/img/analysis.webp' },
+    { id: 12, topic: 'Алгоритми сортування', subject: 'Проєктування алгоритмів', pages: 16, text: 'Сортування вставками, злиттям, швидке сортування та їх порівняння за складністю.', date: '2026-10-05', examSoon: true, image: 'assets/img/algorithms.png' }
 ];
 
 const daysUntilExam = {
@@ -112,6 +29,10 @@ const noteForm = document.querySelector('#note-form');
 const subjectSelect = document.querySelector('#note-subject');
 const topicInput = document.querySelector('#note-topic');
 const pagesInput = document.querySelector('#note-pages');
+const textInput = document.querySelector('#note-text');
+const submitButton = document.querySelector('#submit-btn');
+const cancelEditButton = document.querySelector('#cancel-edit');
+const storageError = document.querySelector('#storage-error');
 const topicError = document.querySelector('#topic-error');
 const formMessage = document.querySelector('#form-message');
 const libraryList = document.querySelector('#library-list');
@@ -120,12 +41,7 @@ const libraryError = document.querySelector('#library-error');
 const reloadButton = document.querySelector('#reload-btn');
 
 const firstNote = notes[0];
-console.log(
-    'Типи полів конспекту: '
-    + `subject — ${typeof firstNote.subject}, `
-    + `pages — ${typeof firstNote.pages}, `
-    + `examSoon — ${typeof firstNote.examSoon}`
-);
+console.log(`Типи полів конспекту: subject — ${typeof firstNote.subject}, pages — ${typeof firstNote.pages}, examSoon — ${typeof firstNote.examSoon}`);
 
 // рахує кількість конспектів по кожному предмету за допомогою циклу for
 function countNotesBySubject(list) {
@@ -318,6 +234,138 @@ function updateNotesCount(list) {
     notesCount.textContent = `Усього конспектів: ${list.length}. Скоро іспит: ${examCount}.`;
 }
 
+const STORAGE_KEY = 'studyNotes';
+const MIGRATION_KEY = 'studyNotesMigrated';
+const DB_NAME = 'StudyNotesDB';
+const DB_VERSION = 1;
+const STORE_NAME = 'notes';
+
+let dbPromise = null;
+
+function saveToLocalStorage(items) {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch (error) {
+        console.error('Не вдалося зберегти конспекти в localStorage:', error);
+    }
+}
+
+function loadFromLocalStorage() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+    } catch (error) {
+        console.error('Пошкоджені дані в localStorage:', error);
+        return [];
+    }
+}
+
+// відкриває базу StudyNotesDB; при першому запуску створює сховище notes з ключем id
+function openDB() {
+    if (dbPromise) {
+        return dbPromise;
+    }
+
+    dbPromise = new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) {
+            reject(new Error('IndexedDB не підтримується браузером'));
+            return;
+        }
+
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+        request.onupgradeneeded = event => {
+            const db = event.target.result;
+
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            }
+        };
+
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+        request.onblocked = () => reject(new Error('Відкриття бази заблоковано іншою вкладкою'));
+    });
+
+    dbPromise.catch(() => {
+        dbPromise = null;
+    });
+
+    return dbPromise;
+}
+
+// записує конспект у сховище: put створює новий запис або оновлює наявний з тим самим id
+async function putItem(item) {
+    const db = await openDB();
+
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+    });
+}
+
+// додає новий конспект
+async function addItem(item) {
+    return putItem(item);
+}
+
+// оновлює наявний конспект
+async function updateItem(item) {
+    return putItem(item);
+}
+
+// повертає всі конспекти зі сховища, впорядковані за id
+async function getAllItems() {
+    const db = await openDB();
+
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const request = tx.objectStore(STORE_NAME).getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+}
+
+// видаляє конспект за id
+async function deleteItem(id) {
+    const db = await openDB();
+
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+    });
+}
+
+// одноразова міграція: якщо сховище порожнє, переносить конспекти з localStorage (або стартові) і ставить прапорець
+async function migrateFromLocalStorage() {
+    if (localStorage.getItem(MIGRATION_KEY) === 'true') {
+        return;
+    }
+
+    const existing = await getAllItems();
+
+    if (existing.length === 0) {
+        const saved = loadFromLocalStorage();
+        const source = saved.length > 0 ? saved : notes.map(note => ({ ...note, learned: false }));
+
+        for (const note of source) {
+            await addItem(note);
+        }
+
+        console.log(`Перенесено в IndexedDB конспектів: ${source.length}`);
+    }
+
+    localStorage.setItem(MIGRATION_KEY, 'true');
+}
+
+const formatDate = date => date ? new Date(date).toLocaleDateString('uk-UA') : '';
+
+const today = () => new Date().toLocaleDateString('sv-SE');
+
 const subjects = [
     { id: 'theory', name: 'Теорія ймовірностей' },
     { id: 'kpi', name: 'Компоненти програмної інженерії' },
@@ -332,27 +380,28 @@ const NoteSummary = {
         subject: { type: String, required: true },
         topic: { type: String, required: true },
         pages: { type: Number, required: true },
+        text: { type: String, default: '' },
+        date: { type: String, default: '' },
         examSoon: { type: Boolean, default: false },
         learned: { type: Boolean, default: false },
         image: { type: String, default: '' }
     },
-    emits: ['toggle-learned', 'toggle-exam'],
+    emits: ['toggle-learned', 'toggle-exam', 'edit', 'remove'],
     computed: {
         initials() {
             return getInitials(this.subject);
+        },
+        formattedDate() {
+            return formatDate(this.date);
         }
     },
     template: `
-        <article
-            class="card"
-            :class="{ 'exam-soon': examSoon, learned: learned }"
-            :data-id="id"
-            :data-subject="subject"
-        >
+        <article class="card" :class="{ 'exam-soon': examSoon, learned: learned }" :data-id="id" :data-subject="subject">
             <span v-if="examSoon" class="badge exam-badge">Скоро іспит</span>
             <h3>{{ topic }}</h3>
             <p class="card-subject">{{ subject }}</p>
-            <p class="card-meta">{{ pages }} стор.</p>
+            <p v-if="text" class="card-text">{{ text }}</p>
+            <p class="card-meta">{{ pages }} стор.<template v-if="formattedDate"> · {{ formattedDate }}</template></p>
             <label class="exam-toggle">
                 <input type="checkbox" class="exam-checkbox" :checked="examSoon" @change="$emit('toggle-exam', id)">
                 Скоро іспит
@@ -360,6 +409,10 @@ const NoteSummary = {
             <button type="button" class="learned-btn" :aria-pressed="learned" @click="$emit('toggle-learned', id)">
                 {{ learned ? 'Вивчено ✓' : 'Позначити вивченим' }}
             </button>
+            <div class="card-actions">
+                <button type="button" class="link-btn" @click="$emit('edit', id)">Редагувати</button>
+                <button type="button" class="link-btn link-btn-danger" @click="$emit('remove', id)">Видалити</button>
+            </div>
             <img v-if="image" :src="image" :alt="'Ілюстрація до конспекту «' + topic + '»'">
             <div v-else class="card-cover" aria-hidden="true">{{ initials }}</div>
         </article>
@@ -370,16 +423,21 @@ const notesApp = Vue.createApp({
     components: { NoteSummary },
     data() {
         return {
-            notes: notes.map(note => ({ ...note, learned: false })),
-            subjects: subjects
+            notes: [],
+            subjects: subjects,
+            subjectFilter: '',
+            loading: true,
+            useFallback: false
         };
     },
     computed: {
         subjectGroups() {
-            return this.subjects.map(subject => ({
-                ...subject,
-                notes: this.notes.filter(note => note.subject === subject.name)
-            }));
+            return this.subjects
+                .filter(subject => this.subjectFilter === '' || subject.name === this.subjectFilter)
+                .map(subject => ({
+                    ...subject,
+                    notes: this.notes.filter(note => note.subject === subject.name)
+                }));
         }
     },
     watch: {
@@ -387,22 +445,83 @@ const notesApp = Vue.createApp({
             handler(list) {
                 updateNotesCount(list);
             },
-            deep: true,
-            immediate: true
+            deep: true
         }
     },
     methods: {
-        toggleLearned(id) {
-            this.notes = this.notes.map(note => note.id === id ? { ...note, learned: !note.learned } : note);
+        async reload() {
+            this.notes = await getAllItems();
+            saveToLocalStorage(this.notes);
+            this.loading = false;
         },
-        toggleExam(id) {
-            this.notes = this.notes.map(note => note.id === id ? { ...note, examSoon: !note.examSoon } : note);
+        useLocalStorage() {
+            this.useFallback = true;
+            const saved = loadFromLocalStorage();
+            this.notes = saved.length > 0 ? saved : notes.map(note => ({ ...note, learned: false }));
+            this.loading = false;
         },
-        addNote(note) {
-            this.notes = [...this.notes, note];
+        async saveNote(note) {
+            if (this.useFallback) {
+                const exists = this.notes.some(item => item.id === note.id);
+                this.notes = exists
+                    ? this.notes.map(item => item.id === note.id ? note : item)
+                    : [...this.notes, note];
+                saveToLocalStorage(this.notes);
+                return;
+            }
+
+            if (this.notes.some(item => item.id === note.id)) {
+                await updateItem(note);
+            } else {
+                await addItem(note);
+            }
+
+            await this.reload();
+        },
+        async toggleLearned(id) {
+            const note = this.notes.find(item => item.id === id);
+            await this.saveNote({ ...note, learned: !note.learned });
+        },
+        async toggleExam(id) {
+            const note = this.notes.find(item => item.id === id);
+            await this.saveNote({ ...note, examSoon: !note.examSoon });
+        },
+        startEdit(id) {
+            const note = this.notes.find(item => item.id === id);
+            fillFormForEdit({ ...note });
+        },
+        async removeNote(id) {
+            const note = this.notes.find(item => item.id === id);
+
+            if (!confirm(`Видалити конспект «${note.topic}»?`)) {
+                return;
+            }
+
+            if (this.useFallback) {
+                this.notes = this.notes.filter(item => item.id !== id);
+                saveToLocalStorage(this.notes);
+            } else {
+                await deleteItem(id);
+                await this.reload();
+            }
+
+            if (Number(noteForm.dataset.editId) === id) {
+                resetForm();
+            }
+        },
+        findNote(id) {
+            return this.notes.find(item => item.id === id);
         }
     },
     template: `
+        <div class="notes-toolbar">
+            <label for="subject-filter">Предмет</label>
+            <select id="subject-filter" v-model="subjectFilter">
+                <option value="">Усі предмети</option>
+                <option v-for="subject in subjects" :key="subject.id" :value="subject.name">{{ subject.name }}</option>
+            </select>
+        </div>
+        <p v-if="loading" class="status-message">Завантаження конспектів зі сховища…</p>
         <section
             v-for="group in subjectGroups"
             :key="group.id"
@@ -420,14 +539,18 @@ const notesApp = Vue.createApp({
                     :subject="note.subject"
                     :topic="note.topic"
                     :pages="note.pages"
+                    :text="note.text"
+                    :date="note.date"
                     :exam-soon="note.examSoon"
                     :learned="note.learned"
                     :image="note.image"
                     @toggle-learned="toggleLearned"
                     @toggle-exam="toggleExam"
+                    @edit="startEdit"
+                    @remove="removeNote"
                 ></note-summary>
             </div>
-            <p v-if="group.notes.length === 0" class="empty-message">Конспектів з цього предмета поки немає.</p>
+            <p v-if="!loading && group.notes.length === 0" class="empty-message">Конспектів з цього предмета поки немає.</p>
         </section>
     `
 }).mount('#notes-list');
@@ -447,8 +570,29 @@ function validateTopic() {
 // обробник введення теми: власна перевірка довжини з повідомленням під полем
 topicInput.addEventListener('input', validateTopic);
 
-// обробник надсилання форми: скасовує перезавантаження, додає новий конспект у масив і перемальовує список
-noteForm.addEventListener('submit', event => {
+function fillFormForEdit(note) {
+    noteForm.dataset.editId = note.id;
+    subjectSelect.value = note.subject;
+    topicInput.value = note.topic;
+    pagesInput.value = note.pages;
+    textInput.value = note.text || '';
+    submitButton.textContent = 'Зберегти зміни';
+    cancelEditButton.hidden = false;
+    formMessage.textContent = `Редагування конспекту «${note.topic}».`;
+    topicInput.focus();
+}
+
+function resetForm() {
+    noteForm.reset();
+    delete noteForm.dataset.editId;
+    submitButton.textContent = 'Додати конспект';
+    cancelEditButton.hidden = true;
+    topicError.textContent = '';
+    topicInput.setCustomValidity('');
+}
+
+// обробник надсилання форми: додає новий конспект або зберігає зміни відредагованого, без перезавантаження сторінки
+noteForm.addEventListener('submit', async event => {
     event.preventDefault();
     validateTopic();
 
@@ -457,24 +601,37 @@ noteForm.addEventListener('submit', event => {
         return;
     }
 
+    const editId = noteForm.dataset.editId ? Number(noteForm.dataset.editId) : null;
+    const original = editId !== null ? notesApp.findNote(editId) : null;
     const subject = subjectSelect.value;
     const topic = topicInput.value.trim();
-    const pages = Number(pagesInput.value);
 
-    const newNote = {
-        id: Date.now(),
+    const note = {
+        ...(original ? { ...original } : { examSoon: false, learned: false }),
+        id: original ? original.id : Date.now(),
         topic: topic,
         subject: subject,
-        pages: pages,
-        examSoon: false,
-        learned: false
+        pages: Number(pagesInput.value),
+        text: textInput.value.trim(),
+        date: original ? original.date : today()
     };
 
-    notesApp.addNote(newNote);
+    try {
+        await notesApp.saveNote(note);
+        resetForm();
+        formMessage.textContent = original
+            ? `Зміни в конспекті «${topic}» збережено.`
+            : `Конспект «${topic}» додано до предмета «${subject}».`;
+    } catch (error) {
+        console.error('Не вдалося зберегти конспект:', error);
+        formMessage.textContent = 'Не вдалося зберегти конспект. Спробуйте ще раз.';
+    }
+});
 
-    noteForm.reset();
-    topicError.textContent = '';
-    formMessage.textContent = `Конспект «${topic}» додано до предмета «${subject}».`;
+// обробник кнопки «Скасувати»: виходить з режиму редагування
+cancelEditButton.addEventListener('click', () => {
+    resetForm();
+    formMessage.textContent = '';
 });
 
 function renderList(container, list) {
@@ -525,3 +682,18 @@ async function loadData() {
 reloadButton.addEventListener('click', loadData);
 
 loadData();
+
+async function initStorage() {
+    try {
+        await openDB();
+        await migrateFromLocalStorage();
+        await notesApp.reload();
+    } catch (error) {
+        console.error('Помилка відкриття IndexedDB:', error);
+        storageError.textContent = 'Сховище браузера недоступне (можливо, увімкнено приватний режим). Конспекти збережуться лише в localStorage цього браузера.';
+        storageError.hidden = false;
+        notesApp.useLocalStorage();
+    }
+}
+
+initStorage();
