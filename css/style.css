@@ -632,6 +632,92 @@ button.btn:disabled {
     outline-offset: 2px;
 }
 
+.subject-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: var(--space-m);
+}
+
+.progress {
+    position: relative;
+    width: 100%;
+    height: 12px;
+    overflow: hidden;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+}
+
+.progress-bar {
+    position: relative;
+    height: 100%;
+    width: 0;
+    overflow: hidden;
+    background-color: var(--accent, var(--color-primary));
+    border-radius: 999px;
+    transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s;
+}
+
+.progress-bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    transform: translateX(-100%);
+    animation: progress-shine 2.4s ease-in-out infinite;
+}
+
+.progress-bar.is-complete {
+    background-color: var(--subject-kpi);
+    animation: progress-complete 0.6s ease-out;
+}
+
+.progress-bar.is-complete::after {
+    animation-play-state: paused;
+    opacity: 0;
+}
+
+.progress-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-secondary);
+}
+
+.progress-overall {
+    margin-top: var(--space-xs);
+}
+
+@keyframes progress-shine {
+    to {
+        transform: translateX(100%);
+    }
+}
+
+@keyframes progress-complete {
+    0% {
+        filter: brightness(1);
+    }
+
+    50% {
+        filter: brightness(1.35);
+    }
+
+    100% {
+        filter: brightness(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .progress-bar {
+        transition: none;
+    }
+
+    .progress-bar::after {
+        animation-play-state: paused;
+    }
+}
+
 @media (min-width: 600px) {
     h1 {
         font-size: 32px;

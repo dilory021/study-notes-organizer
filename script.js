@@ -33,6 +33,9 @@ const textInput = document.querySelector('#note-text');
 const submitButton = document.querySelector('#submit-btn');
 const cancelEditButton = document.querySelector('#cancel-edit');
 const storageError = document.querySelector('#storage-error');
+const overallProgress = document.querySelector('#overall-progress');
+const overallProgressBar = document.querySelector('#overall-progress-bar');
+const overallProgressLabel = document.querySelector('#overall-progress-label');
 const topicError = document.querySelector('#topic-error');
 const formMessage = document.querySelector('#form-message');
 const libraryList = document.querySelector('#library-list');
@@ -232,6 +235,32 @@ function updateNotesCount(list) {
     }
 
     notesCount.textContent = `Усього конспектів: ${list.length}. Скоро іспит: ${examCount}.`;
+}
+
+// рахує відсоток конспектів, позначених вивченими, з реального масиву даних
+function calcLearnedPercent(list) {
+    if (list.length === 0) {
+        return 0;
+    }
+
+    let learnedCount = 0;
+
+    for (const note of list) {
+        if (note.learned) {
+            learnedCount++;
+        }
+    }
+
+    return Math.round(learnedCount / list.length * 100);
+}
+
+// оновлює загальний прогрес-бар у бічній панелі: ширина смуги змінюється плавно через CSS transition
+function updateOverallProgress(list) {
+    const percent = calcLearnedPercent(list);
+    overallProgressBar.style.width = `${percent}%`;
+    overallProgressBar.classList.toggle('is-complete', percent === 100);
+    overallProgress.setAttribute('aria-valuenow', percent);
+    overallProgressLabel.textContent = `Вивчено ${percent}% усіх конспектів`;
 }
 
 const STORAGE_KEY = 'studyNotes';
@@ -434,16 +463,23 @@ const notesApp = Vue.createApp({
         subjectGroups() {
             return this.subjects
                 .filter(subject => this.subjectFilter === '' || subject.name === this.subjectFilter)
-                .map(subject => ({
-                    ...subject,
-                    notes: this.notes.filter(note => note.subject === subject.name)
-                }));
+                .map(subject => {
+                    const subjectNotes = this.notes.filter(note => note.subject === subject.name);
+
+                    return {
+                        ...subject,
+                        notes: subjectNotes,
+                        learnedCount: subjectNotes.filter(note => note.learned).length,
+                        percent: calcLearnedPercent(subjectNotes)
+                    };
+                });
         }
     },
     watch: {
         notes: {
             handler(list) {
                 updateNotesCount(list);
+                updateOverallProgress(list);
             },
             deep: true
         }
@@ -531,6 +567,19 @@ const notesApp = Vue.createApp({
             :data-subject="group.name"
         >
             <h2>{{ group.name }}</h2>
+            <div class="subject-progress">
+                <div
+                    class="progress"
+                    role="progressbar"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    :aria-valuenow="group.percent"
+                    :aria-label="'Вивчено тем з предмета ' + group.name"
+                >
+                    <div class="progress-bar" :class="{ 'is-complete': group.percent === 100 }" :style="{ width: group.percent + '%' }"></div>
+                </div>
+                <p class="progress-label">Вивчено {{ group.learnedCount }} з {{ group.notes.length }} тем · {{ group.percent }}%</p>
+            </div>
             <div class="cards">
                 <note-summary
                     v-for="note in group.notes"
