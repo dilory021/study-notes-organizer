@@ -34,6 +34,11 @@ const submitButton = document.querySelector('#submit-btn');
 const cancelEditButton = document.querySelector('#cancel-edit');
 const storageError = document.querySelector('#storage-error');
 const overallProgress = document.querySelector('#overall-progress');
+const formSection = document.querySelector('#add-note');
+const notesSection = document.querySelector('#notes-list');
+const librarySection = document.querySelector('#library');
+const pageView = document.querySelector('#page-view');
+const navLinks = document.querySelectorAll('header nav a[data-link]');
 const overallProgressBar = document.querySelector('#overall-progress-bar');
 const overallProgressLabel = document.querySelector('#overall-progress-label');
 const topicError = document.querySelector('#topic-error');
@@ -427,7 +432,7 @@ const NoteSummary = {
     template: `
         <article class="card" :class="{ 'exam-soon': examSoon, learned: learned }" :data-id="id" :data-subject="subject">
             <span v-if="examSoon" class="badge exam-badge">Скоро іспит</span>
-            <h3>{{ topic }}</h3>
+            <h3><a :href="'#/notes/' + id" class="card-link" data-link>{{ topic }}</a></h3>
             <p class="card-subject">{{ subject }}</p>
             <p v-if="text" class="card-text">{{ text }}</p>
             <p class="card-meta">{{ pages }} стор.<template v-if="formattedDate"> · {{ formattedDate }}</template></p>
@@ -456,13 +461,17 @@ const notesApp = Vue.createApp({
             subjects: subjects,
             subjectFilter: '',
             loading: true,
-            useFallback: false
+            useFallback: false,
+            routeSubject: null
         };
     },
     computed: {
         subjectGroups() {
             return this.subjects
-                .filter(subject => this.subjectFilter === '' || subject.name === this.subjectFilter)
+                .filter(subject => {
+                    const activeFilter = this.routeSubject || this.subjectFilter;
+                    return activeFilter === '' || subject.name === activeFilter;
+                })
                 .map(subject => {
                     const subjectNotes = this.notes.filter(note => note.subject === subject.name);
 
@@ -545,17 +554,25 @@ const notesApp = Vue.createApp({
                 resetForm();
             }
         },
+        showSubject(name) {
+            this.routeSubject = name;
+        },
         findNote(id) {
             return this.notes.find(item => item.id === id);
         }
     },
     template: `
         <div class="notes-toolbar">
-            <label for="subject-filter">Предмет</label>
-            <select id="subject-filter" v-model="subjectFilter">
-                <option value="">Усі предмети</option>
-                <option v-for="subject in subjects" :key="subject.id" :value="subject.name">{{ subject.name }}</option>
-            </select>
+            <template v-if="routeSubject">
+                <a href="#/" class="back-link" data-link>← Усі предмети</a>
+            </template>
+            <template v-else>
+                <label for="subject-filter">Предмет</label>
+                <select id="subject-filter" v-model="subjectFilter">
+                    <option value="">Усі предмети</option>
+                    <option v-for="subject in subjects" :key="subject.id" :value="subject.name">{{ subject.name }}</option>
+                </select>
+            </template>
         </div>
         <p v-if="loading" class="status-message">Завантаження конспектів зі сховища…</p>
         <section
@@ -745,4 +762,217 @@ async function initStorage() {
     }
 }
 
-initStorage();
+function showHomeParts(parts) {
+    formSection.hidden = !parts.includes('form');
+    notesSection.hidden = !parts.includes('notes');
+    librarySection.hidden = !parts.includes('library');
+    pageView.hidden = true;
+    pageView.innerHTML = '';
+}
+
+function showPage() {
+    formSection.hidden = true;
+    notesSection.hidden = true;
+    librarySection.hidden = true;
+    pageView.innerHTML = '';
+    pageView.hidden = false;
+}
+
+function renderHome() {
+    showHomeParts(['form', 'notes', 'library']);
+    notesApp.showSubject(null);
+    document.title = 'Органайзер конспектів';
+}
+
+function renderSubject(params) {
+    const subject = subjects.find(item => item.id === params.subject);
+
+    if (subject === undefined) {
+        renderNotFound();
+        return;
+    }
+
+    showHomeParts(['notes']);
+    notesApp.showSubject(subject.name);
+    document.title = `${subject.name} — Органайзер конспектів`;
+}
+
+function renderLibrary() {
+    showHomeParts(['library']);
+    document.title = 'Бібліотека — Органайзер конспектів';
+}
+
+function renderNoteDetail(params) {
+    const note = notesApp.findNote(Number(params.id));
+
+    if (note === undefined) {
+        renderNotFound();
+        return;
+    }
+
+    const subject = subjects.find(item => item.name === note.subject);
+    showPage();
+
+    const details = document.createElement('section');
+    details.classList.add('subject', 'note-details', `subject-${subject.id}`);
+
+    const backLink = document.createElement('a');
+    backLink.href = `#/subject/${subject.id}`;
+    backLink.dataset.link = '';
+    backLink.classList.add('back-link');
+    backLink.textContent = `← Усі конспекти з предмета «${subject.name}»`;
+
+    const heading = document.createElement('h2');
+    heading.textContent = note.topic;
+
+    const layout = document.createElement('div');
+    layout.classList.add('note-details-layout');
+
+    const card = createNoteCard({ ...note, text: '' });
+
+    const body = document.createElement('div');
+    body.classList.add('note-body');
+
+    const bodyTitle = document.createElement('h3');
+    bodyTitle.textContent = 'Зміст конспекту';
+
+    const text = document.createElement('div');
+    text.classList.add('note-text');
+    text.innerHTML = note.text ? note.text.replace(/\n/g, '<br>') : 'Зміст ще не додано.';
+
+    const meta = document.createElement('p');
+    meta.classList.add('note-meta');
+    meta.textContent = `Додано: ${formatDate(note.date)} · ${note.pages} стор. · ${note.learned ? 'вивчено' : 'ще не вивчено'}`;
+
+    body.append(bodyTitle, text, meta);
+    layout.append(card, body);
+    details.append(backLink, heading, layout);
+    pageView.append(details);
+
+    document.title = `${note.topic} — Органайзер конспектів`;
+}
+
+function renderNotFound() {
+    showPage();
+
+    const section = document.createElement('section');
+    section.classList.add('not-found');
+
+    const heading = document.createElement('h2');
+    heading.textContent = 'Сторінку не знайдено';
+
+    const text = document.createElement('p');
+    text.textContent = `За адресою «${getCurrentPath()}» нічого немає. Можливо, конспект видалено або посилання застаріло.`;
+
+    const homeLink = document.createElement('a');
+    homeLink.href = '#/';
+    homeLink.dataset.link = '';
+    homeLink.classList.add('btn');
+    homeLink.textContent = 'На головну';
+
+    section.append(heading, text, homeLink);
+    pageView.append(section);
+
+    document.title = 'Сторінку не знайдено — Органайзер конспектів';
+}
+
+// таблиця маршрутів SPA: шаблон шляху (параметри позначено двокрапкою) і view-функція, яка рендерить сторінку
+const routes = [
+    { path: '/', view: renderHome },
+    { path: '/notes/:id', view: renderNoteDetail },
+    { path: '/subject/:subject', view: renderSubject },
+    { path: '/library', view: renderLibrary }
+];
+
+function matchRoute(path) {
+    const pathParts = path.split('/').filter(Boolean);
+
+    for (const route of routes) {
+        const routeParts = route.path.split('/').filter(Boolean);
+
+        if (routeParts.length !== pathParts.length) {
+            continue;
+        }
+
+        const params = {};
+        const isMatch = routeParts.every((part, i) => {
+            if (part.startsWith(':')) {
+                params[part.slice(1)] = decodeURIComponent(pathParts[i]);
+                return true;
+            }
+
+            return part === pathParts[i];
+        });
+
+        if (isMatch) {
+            return { view: route.view, params };
+        }
+    }
+
+    return null;
+}
+
+function getCurrentPath() {
+    return location.hash.slice(1) || '/';
+}
+
+function updateActiveLinks(path) {
+    navLinks.forEach(link => {
+        const isActive = link.getAttribute('href') === `#${path}`;
+        link.classList.toggle('is-active', isActive);
+
+        if (isActive) {
+            link.setAttribute('aria-current', 'page');
+        } else {
+            link.removeAttribute('aria-current');
+        }
+    });
+}
+
+function router() {
+    const path = getCurrentPath();
+    const match = matchRoute(path);
+
+    if (match === null) {
+        renderNotFound();
+    } else {
+        match.view(match.params);
+    }
+
+    updateActiveLinks(path);
+}
+
+function navigate(path) {
+    if (getCurrentPath() === path) {
+        router();
+        return;
+    }
+
+    location.hash = path;
+}
+
+document.addEventListener('click', event => {
+    const link = event.target.closest('a[data-link]');
+
+    if (link === null) {
+        return;
+    }
+
+    event.preventDefault();
+    navigate(link.getAttribute('href').slice(1));
+    window.scrollTo({ top: 0 });
+});
+
+pageView.addEventListener('change', async event => {
+    if (!event.target.classList.contains('exam-checkbox')) {
+        return;
+    }
+
+    const id = Number(event.target.closest('.card').dataset.id);
+    await notesApp.toggleExam(id);
+    router();
+});
+
+window.addEventListener('hashchange', router);
+
+initStorage().then(router);

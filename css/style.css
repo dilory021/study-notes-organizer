@@ -718,6 +718,107 @@ button.btn:disabled {
     }
 }
 
+.subject-all { --accent: var(--color-primary); }
+
+.logo-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.logo-link:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+.nav-link.is-active {
+    background-color: var(--accent);
+    color: var(--color-surface);
+}
+
+.nav-link.is-active::before {
+    background-color: var(--color-surface);
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--color-secondary);
+    text-decoration: none;
+}
+
+.back-link:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.card-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.card-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.card-link:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+.note-details .back-link {
+    margin-bottom: var(--space-s);
+}
+
+.note-details-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-l);
+    align-items: start;
+}
+
+.note-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    padding: var(--space-l);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+}
+
+.note-text {
+    color: var(--color-primary);
+    line-height: 1.7;
+}
+
+.note-meta {
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--color-border);
+    color: var(--color-secondary);
+    font-size: var(--fs-small);
+}
+
+.not-found {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-m);
+    padding: var(--space-xl) var(--space-l);
+}
+
+.not-found p {
+    color: var(--color-secondary);
+    max-width: 60ch;
+}
+
 @media (min-width: 600px) {
     h1 {
         font-size: 32px;
@@ -763,6 +864,10 @@ button.btn:disabled {
     .note-form {
         grid-template-columns: 1.2fr 1.5fr 0.8fr;
         align-items: start;
+    }
+
+    .note-details-layout {
+        grid-template-columns: 1fr 2fr;
     }
 
     .layout {

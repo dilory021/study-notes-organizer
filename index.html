@@ -15,20 +15,21 @@
 <body>
 
 <header>
-    <h1>Органайзер конспектів</h1>
+    <h1><a href="#/" class="logo-link" data-link>Органайзер конспектів</a></h1>
     <nav>
-        <a href="#theory" class="nav-link subject-theory">Теорія ймовірностей</a>
-        <a href="#kpi" class="nav-link subject-kpi">Компоненти програмної інженерії</a>
-        <a href="#web" class="nav-link subject-web">Програмування веб-застосувань</a>
-        <a href="#db" class="nav-link subject-db">Бази даних</a>
-        <a href="#algo" class="nav-link subject-algo">Проєктування алгоритмів</a>
-        <a href="#library" class="nav-link subject-library">Бібліотека</a>
+        <a href="#/" class="nav-link subject-all" data-link>Усі конспекти</a>
+        <a href="#/subject/theory" class="nav-link subject-theory" data-link>Теорія ймовірностей</a>
+        <a href="#/subject/kpi" class="nav-link subject-kpi" data-link>Компоненти програмної інженерії</a>
+        <a href="#/subject/web" class="nav-link subject-web" data-link>Програмування веб-застосувань</a>
+        <a href="#/subject/db" class="nav-link subject-db" data-link>Бази даних</a>
+        <a href="#/subject/algo" class="nav-link subject-algo" data-link>Проєктування алгоритмів</a>
+        <a href="#/library" class="nav-link subject-library" data-link>Бібліотека</a>
     </nav>
 </header>
 
 <div class="layout">
 
-    <main>
+    <main id="app">
         <section id="add-note" class="form-panel">
             <h2>Новий конспект</h2>
             <form id="note-form" class="note-form">
@@ -77,6 +78,8 @@
             <p id="library-error" class="error-message" role="alert" hidden></p>
             <div id="library-list" class="cards"></div>
         </section>
+
+        <div id="page-view" hidden></div>
     </main>
 
     <aside>
@@ -85,7 +88,7 @@
             <span class="badge subject-theory">Теорія ймовірностей</span>
             <h3>Обраний конспект: Основні поняття теорії ймовірностей</h3>
             <p>Випадкова подія, простір елементарних подій, класичне та статистичне означення ймовірності. Конспект містить основні формули й приклади розв'язання задач.</p>
-            <a href="#theory" class="btn">Перейти до предмета</a>
+            <a href="#/subject/theory" class="btn" data-link>Перейти до предмета</a>
         </div>
         <div class="aside-stats">
             <h3>Статистика</h3>
