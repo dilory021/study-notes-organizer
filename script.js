@@ -274,12 +274,13 @@ const MIGRATION_KEY = 'studyNotesMigrated';
 const DB_NAME = 'StudyNotesDB';
 const DB_VERSION = 1;
 const STORE_NAME = 'notes';
+const LOCAL_COPY_TTL_DAYS = 30;
 
 let dbPromise = null;
 
 function saveToLocalStorage(items) {
     try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ savedAt: Date.now(), items: items }));
     } catch (error) {
         console.error('Не вдалося зберегти конспекти в localStorage:', error);
     }
@@ -288,7 +289,25 @@ function saveToLocalStorage(items) {
 function loadFromLocalStorage() {
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
+
+        if (!raw) {
+            return [];
+        }
+
+        const data = JSON.parse(raw);
+
+        if (Array.isArray(data)) {
+            return data;
+        }
+
+        const ageInDays = (Date.now() - data.savedAt) / (1000 * 60 * 60 * 24);
+
+        if (ageInDays > LOCAL_COPY_TTL_DAYS) {
+            localStorage.removeItem(STORAGE_KEY);
+            return [];
+        }
+
+        return Array.isArray(data.items) ? data.items : [];
     } catch (error) {
         console.error('Пошкоджені дані в localStorage:', error);
         return [];
@@ -378,6 +397,7 @@ async function deleteItem(id) {
 // одноразова міграція: якщо сховище порожнє, переносить конспекти з localStorage (або стартові) і ставить прапорець
 async function migrateFromLocalStorage() {
     if (localStorage.getItem(MIGRATION_KEY) === 'true') {
+        localStorage.removeItem(STORAGE_KEY);
         return;
     }
 
@@ -394,6 +414,7 @@ async function migrateFromLocalStorage() {
         console.log(`Перенесено в IndexedDB конспектів: ${source.length}`);
     }
 
+    localStorage.removeItem(STORAGE_KEY);
     localStorage.setItem(MIGRATION_KEY, 'true');
 }
 
@@ -497,7 +518,6 @@ const notesApp = Vue.createApp({
     methods: {
         async reload() {
             this.notes = await getAllItems();
-            saveToLocalStorage(this.notes);
             this.loading = false;
         },
         useLocalStorage() {
@@ -702,7 +722,7 @@ cancelEditButton.addEventListener('click', () => {
 });
 
 function renderList(container, list) {
-    container.innerHTML = '';
+    container.replaceChildren();
 
     for (const note of list) {
         container.append(createNoteCard(note));
@@ -741,7 +761,7 @@ async function loadData() {
 
         renderList(libraryList, libraryNotes);
     } catch (error) {
-        libraryList.innerHTML = '';
+        libraryList.replaceChildren();
         libraryError.textContent = error.status === 404
             ? 'Конспектів з цього предмета на сервері не знайдено.'
             : 'Конспекти тимчасово недоступні. Перевірте, чи запущено сервер, і натисніть «Оновити».';
@@ -776,14 +796,14 @@ function showHomeParts(parts) {
     notesSection.hidden = !parts.includes('notes');
     librarySection.hidden = !parts.includes('library');
     pageView.hidden = true;
-    pageView.innerHTML = '';
+    pageView.replaceChildren();
 }
 
 function showPage() {
     formSection.hidden = true;
     notesSection.hidden = true;
     librarySection.hidden = true;
-    pageView.innerHTML = '';
+    pageView.replaceChildren();
     pageView.hidden = false;
 }
 
@@ -847,7 +867,7 @@ function renderNoteDetail(params) {
 
     const text = document.createElement('div');
     text.classList.add('note-text');
-    text.innerHTML = note.text ? note.text.replace(/\n/g, '<br>') : 'Зміст ще не додано.';
+    text.textContent = note.text || 'Зміст ще не додано.';
 
     const meta = document.createElement('p');
     meta.classList.add('note-meta');

@@ -797,6 +797,8 @@ button.btn:disabled {
 .note-text {
     color: var(--color-primary);
     line-height: 1.7;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
 }
 
 .note-meta {
