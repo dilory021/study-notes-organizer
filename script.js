@@ -1,7 +1,7 @@
 // Обрано Vue 3: підключається одним тегом script без збірки, а шаблони схожі на звичайний HTML, тому розмітку карток легко перенести в компонент.
 console.log('script.js підключено');
 
-const API_URL = 'https://jsonplaceholder.typicode.com/posts?userId=2';
+const API_URL = '/api/notes';
 
 const notes = [
     { id: 1, topic: 'Основні поняття теорії ймовірностей', subject: 'Теорія ймовірностей', pages: 12, text: 'Випадкова подія, простір елементарних подій, класичне та статистичне означення ймовірності.', date: '2026-09-08', examSoon: true, image: 'assets/img/bodnarchuk.avif' },
@@ -47,6 +47,7 @@ const libraryList = document.querySelector('#library-list');
 const libraryStatus = document.querySelector('#library-status');
 const libraryError = document.querySelector('#library-error');
 const reloadButton = document.querySelector('#reload-btn');
+const librarySubject = document.querySelector('#library-subject');
 
 const firstNote = notes[0];
 console.log(`Типи полів конспекту: subject — ${typeof firstNote.subject}, pages — ${typeof firstNote.pages}, examSoon — ${typeof firstNote.examSoon}`);
@@ -710,35 +711,42 @@ function renderList(container, list) {
 
 const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1);
 
-// завантажує конспекти з JSONPlaceholder API: https://jsonplaceholder.typicode.com/posts?userId=2
+// завантажує конспекти з локального сервера Node.js: GET /api/notes (фільтр за предметом — ?subject=...)
 async function loadData() {
     libraryStatus.hidden = false;
     libraryError.hidden = true;
     reloadButton.disabled = true;
 
+    const subject = librarySubject.value;
+    const url = subject ? `${API_URL}?subject=${encodeURIComponent(subject)}` : API_URL;
+
     try {
-        const response = await fetch(API_URL);
+        const response = await fetch(url);
 
         if (!response.ok) {
-            throw new Error(`Сервер повернув статус ${response.status}`);
+            const error = new Error(`Сервер повернув статус ${response.status}`);
+            error.status = response.status;
+            throw error;
         }
 
         const data = await response.json();
-        console.log('Відповідь API:', data);
+        console.log('Відповідь сервера:', data);
 
-        const libraryNotes = data.map(post => ({
-            id: `api-${post.id}`,
-            topic: capitalize(post.title),
-            subject: 'Бібліотека конспектів',
-            text: post.body
+        const libraryNotes = data.map(note => ({
+            id: `server-${note.id}`,
+            topic: note.title,
+            subject: note.subject,
+            text: note.text
         }));
 
         renderList(libraryList, libraryNotes);
     } catch (error) {
         libraryList.innerHTML = '';
-        libraryError.textContent = 'Конспекти тимчасово недоступні. Перевірте з’єднання та натисніть «Оновити».';
+        libraryError.textContent = error.status === 404
+            ? 'Конспектів з цього предмета на сервері не знайдено.'
+            : 'Конспекти тимчасово недоступні. Перевірте, чи запущено сервер, і натисніть «Оновити».';
         libraryError.hidden = false;
-        console.error('Помилка завантаження конспектів з API:', error);
+        console.error('Помилка завантаження конспектів з сервера:', error);
     } finally {
         libraryStatus.hidden = true;
         reloadButton.disabled = false;
@@ -746,6 +754,7 @@ async function loadData() {
 }
 
 reloadButton.addEventListener('click', loadData);
+librarySubject.addEventListener('change', loadData);
 
 loadData();
 

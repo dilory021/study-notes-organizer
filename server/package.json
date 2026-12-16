@@ -1,0 +1,14 @@
+{
+  "name": "study-notes-server",
+  "version": "1.0.0",
+  "description": "Локальний сервер органайзера конспектів: статичні файли та API /api/notes",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "Дар'я Лісовська",
+  "license": "ISC",
+  "private": true,
+  "type": "commonjs"
+}

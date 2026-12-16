@@ -73,7 +73,18 @@
                 <h2>Бібліотека конспектів</h2>
                 <button id="reload-btn" type="button" class="btn">Оновити</button>
             </div>
-            <p class="section-hint">Добірка конспектів завантажується з відкритого API JSONPlaceholder.</p>
+            <p class="section-hint">Добірка конспектів завантажується з локального сервера Node.js (GET /api/notes).</p>
+            <div class="notes-toolbar">
+                <label for="library-subject">Предмет</label>
+                <select id="library-subject">
+                    <option value="">Усі предмети</option>
+                    <option value="Теорія ймовірностей">Теорія ймовірностей</option>
+                    <option value="Компоненти програмної інженерії">Компоненти програмної інженерії</option>
+                    <option value="Програмування веб-застосувань">Програмування веб-застосувань</option>
+                    <option value="Бази даних">Бази даних</option>
+                    <option value="Проєктування алгоритмів">Проєктування алгоритмів</option>
+                </select>
+            </div>
             <p id="library-status" class="status-message" hidden>Завантаження конспектів…</p>
             <p id="library-error" class="error-message" role="alert" hidden></p>
             <div id="library-list" class="cards"></div>
