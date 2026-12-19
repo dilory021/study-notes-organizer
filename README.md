@@ -14,7 +14,32 @@ npm start
 Після запуску відкрийте http://localhost:3000. Сервер роздає файли застосунку та API:
 
 - `GET /api/notes` — усі конспекти з сервера;
-- `GET /api/notes?subject=Бази даних` — конспекти одного предмета (404, якщо предмет не знайдено).
+- `GET /api/notes?subject=Бази даних` — конспекти одного предмета (200 і порожній масив `[]`, якщо конспектів немає).
+
+Тестові режими сервера (для перевірки обробки помилок на клієнті):
+
+| Команда | Що робить |
+|---|---|
+| `npm run start:slow` | API відповідає із затримкою 3 с — видно скасування застарілих запитів |
+| `npm run start:timeout` | API відповідає із затримкою 10 с — спрацьовує таймаут клієнта (5 с) |
+| `npm run start:error` | API завжди відповідає помилкою 500 |
+
+## Структура проєкту
+
+```
+study-notes-organizer/
+├── index.html            — розмітка застосунку
+├── css/style.css         — стилі
+├── js/script.js          — логіка клієнта (Vue-компоненти, IndexedDB, маршрутизація, fetch)
+├── assets/img/           — ілюстрації до конспектів
+├── server/
+│   ├── server.js         — локальний сервер Node.js (статика + API)
+│   ├── package.json
+│   └── data/notes.json   — конспекти для API
+├── docs/screenshots/     — докази виконання завдань (скріншоти)
+├── .gitignore
+└── README.md
+```
 
 ## Перевірка безпеки (практикум 15)
 
@@ -53,3 +78,51 @@ npm start
   Локальна розробка на `localhost` працює без HTTPS, бо браузери вважають localhost безпечним джерелом.
 - Сервер Node.js у цьому проєкті призначений лише для локального запуску; на GitHub Pages розділ
   «Бібліотека конспектів» покаже зрозуміле повідомлення про недоступність сервера.
+
+## Додаткове завдання (гілка extra-1)
+
+### 1. Vue без компіляції шаблонів у браузері, SRI
+
+- Версію зафіксовано: `vue@3.5.48` замість `vue@3`, тому оновлення бібліотеки не змінить код застосунку без нашого відома.
+- Додано атрибути `integrity="sha384-…"` і `crossorigin="anonymous"`: якщо файл на CDN буде змінено, браузер його не виконає.
+- Повну збірку `vue.global.js` (з компілятором шаблонів) замінено на `vue.runtime.global.prod.js`.
+  Рядкові шаблони (`template: \`…\``) переписано на render-функції з `h()`, тому браузеру не потрібно
+  компілювати шаблони через `new Function` і політика CSP працює без `'unsafe-eval'`.
+- Хеш SRI обчислено так:
+  `openssl dgst -sha384 -binary vue.runtime.global.prod.js | openssl base64 -A`.
+
+![Vue runtime і SRI](docs/screenshots/extra1-1-vue-sri.png)
+
+### 2. Заголовки безпеки і порожній фільтр
+
+- Кожна відповідь сервера має заголовки `X-Content-Type-Options: nosniff`, `Content-Security-Policy`
+  і `Referrer-Policy: no-referrer` (функція `writeHead` у `server/server.js`).
+- Для GitHub Pages, де заголовки сервера налаштувати не можна, ті самі політики продубльовано тегами `<meta>` в `index.html`.
+- `GET /api/notes?subject=...` без збігів тепер повертає `200` і `[]` замість `404`.
+  Клієнт показує нейтральне повідомлення «Конспектів з цього предмета на сервері поки немає», а не помилку.
+
+![Заголовки безпеки](docs/screenshots/extra1-2-headers.png)
+
+### 3. Таймаут і скасування запитів
+
+- Запит до `/api/notes` обмежено 5 секундами (`REQUEST_TIMEOUT_MS`) через `AbortController`.
+- Якщо фільтр змінено до отримання відповіді, попередній запит скасовується, і застаріла відповідь не потрапляє на сторінку.
+- Повідомлення розрізняються: таймаут, помилка сервера (код 5xx), відсутність мережі, недоступний сервер.
+
+![Таймаут і скасування](docs/screenshots/extra1-3-timeout.png)
+
+### 4. Лад у структурі
+
+- Сторонній файл `img.png` з кореня перенесено в `docs/screenshots/`, усі докази зберігаються там.
+- `script.js` перенесено в теку `js/` поруч із `css/`.
+
+## Докази
+
+| Завдання | Скріншот |
+|---|---|
+| Практикум 15 — перевірка XSS | [task15-xss.png](docs/screenshots/task15-xss.png) |
+| extra-1, пункт 1 — Vue runtime і SRI | [extra1-1-vue-sri.png](docs/screenshots/extra1-1-vue-sri.png) |
+| extra-1, пункт 2 — заголовки безпеки | [extra1-2-headers.png](docs/screenshots/extra1-2-headers.png) |
+| extra-1, пункт 2 — порожній фільтр | [extra1-2-empty-filter.png](docs/screenshots/extra1-2-empty-filter.png) |
+| extra-1, пункт 3 — таймаут і скасування | [extra1-3-timeout.png](docs/screenshots/extra1-3-timeout.png) |
+| extra-1, пункт 4 — структура репозиторію | [extra1-4-structure.png](docs/screenshots/extra1-4-structure.png) |
