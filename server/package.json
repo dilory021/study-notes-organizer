@@ -4,7 +4,10 @@
   "description": "Локальний сервер органайзера конспектів: статичні файли та API /api/notes",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "start:slow": "node server.js --delay=3000",
+    "start:timeout": "node server.js --delay=10000",
+    "start:error": "node server.js --fail"
   },
   "keywords": [],
   "author": "Дар'я Лісовська",
