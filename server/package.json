@@ -9,6 +9,5 @@
   "keywords": [],
   "author": "Дар'я Лісовська",
   "license": "ISC",
-  "private": true,
-  "type": "commonjs"
+  "private": true
 }

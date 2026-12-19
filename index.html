@@ -3,13 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com/vue@3.5.48/dist/vue.runtime.global.prod.js; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="referrer" content="no-referrer">
     <title>Органайзер конспектів</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js" defer></script>
-    <script src="script.js" defer></script>
+    <script src="https://unpkg.com/vue@3.5.48/dist/vue.runtime.global.prod.js" integrity="sha384-yE4tgt1EPIKiNnoASTWgugfv5aEvOVLCgsGrJAVUZ4j4/L16Skbz695tUfmlTeWn" crossorigin="anonymous" defer></script>
+    <script src="js/script.js" defer></script>
 </head>
 
 <body>
@@ -87,6 +89,7 @@
             </div>
             <p id="library-status" class="status-message" hidden>Завантаження конспектів…</p>
             <p id="library-error" class="error-message" role="alert" hidden></p>
+            <p id="library-empty" class="empty-message" hidden>Конспектів з цього предмета на сервері поки немає.</p>
             <div id="library-list" class="cards"></div>
         </section>
 

@@ -1,7 +1,13 @@
-// Обрано Vue 3: підключається одним тегом script без збірки, а шаблони схожі на звичайний HTML, тому розмітку карток легко перенести в компонент.
+// Обрано Vue 3: підключається одним тегом script без збірки.
+// Використовується runtime-збірка (vue.runtime.global.prod.js) без компілятора шаблонів:
+// розмітку компонентів описано render-функціями через h(), тому браузеру не потрібен eval/new Function
+// і сторінка працює під суворою Content-Security-Policy без 'unsafe-eval'.
 console.log('script.js підключено');
 
+const { createApp, h } = Vue;
+
 const API_URL = '/api/notes';
+const REQUEST_TIMEOUT_MS = 5000;
 
 const notes = [
     { id: 1, topic: 'Основні поняття теорії ймовірностей', subject: 'Теорія ймовірностей', pages: 12, text: 'Випадкова подія, простір елементарних подій, класичне та статистичне означення ймовірності.', date: '2026-09-08', examSoon: true, image: 'assets/img/bodnarchuk.avif' },
@@ -48,6 +54,7 @@ const libraryStatus = document.querySelector('#library-status');
 const libraryError = document.querySelector('#library-error');
 const reloadButton = document.querySelector('#reload-btn');
 const librarySubject = document.querySelector('#library-subject');
+const libraryEmpty = document.querySelector('#library-empty');
 
 const firstNote = notes[0];
 console.log(`Типи полів конспекту: subject — ${typeof firstNote.subject}, pages — ${typeof firstNote.pages}, examSoon — ${typeof firstNote.examSoon}`);
@@ -451,31 +458,63 @@ const NoteSummary = {
             return formatDate(this.date);
         }
     },
-    template: `
-        <article class="card" :class="{ 'exam-soon': examSoon, learned: learned }" :data-id="id" :data-subject="subject">
-            <span v-if="examSoon" class="badge exam-badge">Скоро іспит</span>
-            <h3><a :href="'#/notes/' + id" class="card-link" data-link>{{ topic }}</a></h3>
-            <p class="card-subject">{{ subject }}</p>
-            <p v-if="text" class="card-text">{{ text }}</p>
-            <p class="card-meta">{{ pages }} стор.<template v-if="formattedDate"> · {{ formattedDate }}</template></p>
-            <label class="exam-toggle">
-                <input type="checkbox" class="exam-checkbox" :checked="examSoon" @change="$emit('toggle-exam', id)">
-                Скоро іспит
-            </label>
-            <button type="button" class="learned-btn" :aria-pressed="learned" @click="$emit('toggle-learned', id)">
-                {{ learned ? 'Вивчено ✓' : 'Позначити вивченим' }}
-            </button>
-            <div class="card-actions">
-                <button type="button" class="link-btn" @click="$emit('edit', id)">Редагувати</button>
-                <button type="button" class="link-btn link-btn-danger" @click="$emit('remove', id)">Видалити</button>
-            </div>
-            <img v-if="image" :src="image" :alt="'Ілюстрація до конспекту «' + topic + '»'">
-            <div v-else class="card-cover" aria-hidden="true">{{ initials }}</div>
-        </article>
-    `
+    // render-функція замість рядкового шаблону: та сама розмітка картки, описана через h(тег, атрибути, діти)
+    render() {
+        const children = [];
+
+        if (this.examSoon) {
+            children.push(h('span', { class: 'badge exam-badge' }, 'Скоро іспит'));
+        }
+
+        children.push(
+            h('h3', [
+                h('a', { href: `#/notes/${this.id}`, class: 'card-link', 'data-link': '' }, this.topic)
+            ]),
+            h('p', { class: 'card-subject' }, this.subject)
+        );
+
+        if (this.text) {
+            children.push(h('p', { class: 'card-text' }, this.text));
+        }
+
+        children.push(
+            h('p', { class: 'card-meta' }, this.formattedDate ? `${this.pages} стор. · ${this.formattedDate}` : `${this.pages} стор.`),
+            h('label', { class: 'exam-toggle' }, [
+                h('input', {
+                    type: 'checkbox',
+                    class: 'exam-checkbox',
+                    checked: this.examSoon,
+                    onChange: () => this.$emit('toggle-exam', this.id)
+                }),
+                ' Скоро іспит'
+            ]),
+            h('button', {
+                type: 'button',
+                class: 'learned-btn',
+                'aria-pressed': this.learned,
+                onClick: () => this.$emit('toggle-learned', this.id)
+            }, this.learned ? 'Вивчено ✓' : 'Позначити вивченим'),
+            h('div', { class: 'card-actions' }, [
+                h('button', { type: 'button', class: 'link-btn', onClick: () => this.$emit('edit', this.id) }, 'Редагувати'),
+                h('button', { type: 'button', class: 'link-btn link-btn-danger', onClick: () => this.$emit('remove', this.id) }, 'Видалити')
+            ])
+        );
+
+        if (this.image) {
+            children.push(h('img', { src: this.image, alt: `Ілюстрація до конспекту «${this.topic}»` }));
+        } else {
+            children.push(h('div', { class: 'card-cover', 'aria-hidden': 'true' }, this.initials));
+        }
+
+        return h('article', {
+            class: ['card', { 'exam-soon': this.examSoon, learned: this.learned }],
+            'data-id': this.id,
+            'data-subject': this.subject
+        }, children);
+    }
 };
 
-const notesApp = Vue.createApp({
+const notesApp = createApp({
     components: { NoteSummary },
     data() {
         return {
@@ -580,66 +619,77 @@ const notesApp = Vue.createApp({
         },
         findNote(id) {
             return this.notes.find(item => item.id === id);
+        },
+        // секція одного предмета: заголовок, прогрес вивчення і картки NoteSummary (аналог v-for у шаблоні)
+        renderGroup(group) {
+            return h('section', {
+                key: group.id,
+                id: group.id,
+                class: ['subject', `subject-${group.id}`],
+                'data-subject': group.name
+            }, [
+                h('h2', group.name),
+                h('div', { class: 'subject-progress' }, [
+                    h('div', {
+                        class: 'progress',
+                        role: 'progressbar',
+                        'aria-valuemin': '0',
+                        'aria-valuemax': '100',
+                        'aria-valuenow': group.percent,
+                        'aria-label': `Вивчено тем з предмета ${group.name}`
+                    }, [
+                        h('div', {
+                            class: ['progress-bar', { 'is-complete': group.percent === 100 }],
+                            style: { width: `${group.percent}%` }
+                        })
+                    ]),
+                    h('p', { class: 'progress-label' }, `Вивчено ${group.learnedCount} з ${group.notes.length} тем · ${group.percent}%`)
+                ]),
+                h('div', { class: 'cards' }, group.notes.map(note => h(NoteSummary, {
+                    key: note.id,
+                    id: note.id,
+                    subject: note.subject,
+                    topic: note.topic,
+                    pages: note.pages,
+                    text: note.text,
+                    date: note.date,
+                    examSoon: note.examSoon,
+                    learned: note.learned,
+                    image: note.image,
+                    onToggleLearned: this.toggleLearned,
+                    onToggleExam: this.toggleExam,
+                    onEdit: this.startEdit,
+                    onRemove: this.removeNote
+                }))),
+                !this.loading && group.notes.length === 0
+                    ? h('p', { class: 'empty-message' }, 'Конспектів з цього предмета поки немає.')
+                    : null
+            ]);
         }
     },
-    template: `
-        <div class="notes-toolbar">
-            <template v-if="routeSubject">
-                <a href="#/" class="back-link" data-link>← Усі предмети</a>
-            </template>
-            <template v-else>
-                <label for="subject-filter">Предмет</label>
-                <select id="subject-filter" v-model="subjectFilter">
-                    <option value="">Усі предмети</option>
-                    <option v-for="subject in subjects" :key="subject.id" :value="subject.name">{{ subject.name }}</option>
-                </select>
-            </template>
-        </div>
-        <p v-if="loading" class="status-message">Завантаження конспектів зі сховища…</p>
-        <section
-            v-for="group in subjectGroups"
-            :key="group.id"
-            :id="group.id"
-            class="subject"
-            :class="'subject-' + group.id"
-            :data-subject="group.name"
-        >
-            <h2>{{ group.name }}</h2>
-            <div class="subject-progress">
-                <div
-                    class="progress"
-                    role="progressbar"
-                    aria-valuemin="0"
-                    aria-valuemax="100"
-                    :aria-valuenow="group.percent"
-                    :aria-label="'Вивчено тем з предмета ' + group.name"
-                >
-                    <div class="progress-bar" :class="{ 'is-complete': group.percent === 100 }" :style="{ width: group.percent + '%' }"></div>
-                </div>
-                <p class="progress-label">Вивчено {{ group.learnedCount }} з {{ group.notes.length }} тем · {{ group.percent }}%</p>
-            </div>
-            <div class="cards">
-                <note-summary
-                    v-for="note in group.notes"
-                    :key="note.id"
-                    :id="note.id"
-                    :subject="note.subject"
-                    :topic="note.topic"
-                    :pages="note.pages"
-                    :text="note.text"
-                    :date="note.date"
-                    :exam-soon="note.examSoon"
-                    :learned="note.learned"
-                    :image="note.image"
-                    @toggle-learned="toggleLearned"
-                    @toggle-exam="toggleExam"
-                    @edit="startEdit"
-                    @remove="removeNote"
-                ></note-summary>
-            </div>
-            <p v-if="!loading && group.notes.length === 0" class="empty-message">Конспектів з цього предмета поки немає.</p>
-        </section>
-    `
+    // render-функція кореневого компонента: панель фільтра, статус завантаження і секції предметів з картками
+    render() {
+        return [
+            h('div', { class: 'notes-toolbar' }, this.routeSubject
+                ? [h('a', { href: '#/', class: 'back-link', 'data-link': '' }, '← Усі предмети')]
+                : [
+                    h('label', { for: 'subject-filter' }, 'Предмет'),
+                    // аналог v-model: значення береться з даних, а подія change записує вибір назад у subjectFilter
+                    h('select', {
+                        id: 'subject-filter',
+                        value: this.subjectFilter,
+                        onChange: event => {
+                            this.subjectFilter = event.target.value;
+                        }
+                    }, [
+                        h('option', { value: '' }, 'Усі предмети'),
+                        ...this.subjects.map(subject => h('option', { key: subject.id, value: subject.name }, subject.name))
+                    ])
+                ]),
+            this.loading ? h('p', { class: 'status-message' }, 'Завантаження конспектів зі сховища…') : null,
+            ...this.subjectGroups.map(group => this.renderGroup(group))
+        ];
+    }
 }).mount('#notes-list');
 
 function validateTopic() {
@@ -731,17 +781,56 @@ function renderList(container, list) {
 
 const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1);
 
+// поточний запит до бібліотеки: потрібен, щоб скасувати його, коли користувач змінює фільтр до отримання відповіді
+let libraryController = null;
+
+// повертає зрозуміле повідомлення залежно від типу помилки: таймаут, помилка сервера чи відсутність мережі
+function getLoadErrorMessage(error) {
+    if (error.name === 'TimeoutError') {
+        return `Сервер не відповів за ${REQUEST_TIMEOUT_MS / 1000} с. Спробуйте ще раз — натисніть «Оновити».`;
+    }
+
+    if (error.status !== undefined) {
+        return error.status >= 500
+            ? `Помилка сервера (код ${error.status}). Конспекти тимчасово недоступні, спробуйте пізніше.`
+            : `Сервер не зміг обробити запит (код ${error.status}).`;
+    }
+
+    if (error instanceof SyntaxError) {
+        return 'Сервер повернув пошкоджені дані. Спробуйте пізніше.';
+    }
+
+    if (!navigator.onLine) {
+        return 'Немає підключення до мережі. Перевірте з’єднання і натисніть «Оновити».';
+    }
+
+    return 'Не вдалося з’єднатися з сервером. Перевірте, чи запущено сервер, і натисніть «Оновити».';
+}
+
 // завантажує конспекти з локального сервера Node.js: GET /api/notes (фільтр за предметом — ?subject=...)
+// має обмеження часу очікування і скасовує попередній запит, якщо фільтр змінили до отримання відповіді
 async function loadData() {
+    if (libraryController !== null) {
+        libraryController.abort(new DOMException('Запит замінено новим', 'AbortError'));
+    }
+
+    const controller = new AbortController();
+    libraryController = controller;
+
+    const timeoutId = setTimeout(() => {
+        controller.abort(new DOMException('Час очікування вичерпано', 'TimeoutError'));
+    }, REQUEST_TIMEOUT_MS);
+
     libraryStatus.hidden = false;
     libraryError.hidden = true;
+    libraryEmpty.hidden = true;
     reloadButton.disabled = true;
 
     const subject = librarySubject.value;
     const url = subject ? `${API_URL}?subject=${encodeURIComponent(subject)}` : API_URL;
 
     try {
-        const response = await fetch(url);
+        const response = await fetch(url, { signal: controller.signal });
 
         if (!response.ok) {
             const error = new Error(`Сервер повернув статус ${response.status}`);
@@ -760,16 +849,25 @@ async function loadData() {
         }));
 
         renderList(libraryList, libraryNotes);
+        libraryEmpty.hidden = libraryNotes.length > 0;
     } catch (error) {
+        if (controller !== libraryController) {
+            console.log(`Застарілий запит скасовано: ${url}`);
+            return;
+        }
+
         libraryList.replaceChildren();
-        libraryError.textContent = error.status === 404
-            ? 'Конспектів з цього предмета на сервері не знайдено.'
-            : 'Конспекти тимчасово недоступні. Перевірте, чи запущено сервер, і натисніть «Оновити».';
+        libraryError.textContent = getLoadErrorMessage(error);
         libraryError.hidden = false;
         console.error('Помилка завантаження конспектів з сервера:', error);
     } finally {
-        libraryStatus.hidden = true;
-        reloadButton.disabled = false;
+        clearTimeout(timeoutId);
+
+        if (controller === libraryController) {
+            libraryController = null;
+            libraryStatus.hidden = true;
+            reloadButton.disabled = false;
+        }
     }
 }
 
